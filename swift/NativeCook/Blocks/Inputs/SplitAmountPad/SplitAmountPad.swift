@@ -224,8 +224,10 @@ struct SplitAmountPad: View {
     /// the amount: the dollar sign, the placeholder zero, the comma and twelve pooled digit tiles
     private func amount(_ l: L, _ fonts: Fonts) -> some View {
         let m = fonts.metrics
+        // read outside the renderer: a Canvas only redraws when what it captures changes, and the
+        // model is a reference, so the clock is what tells SwiftUI the frame is new
+        let now = model.now
         return Canvas { context, size in
-            let now = model.now
             let mid = size.width / 2
             let y = size.height / 2
             let digit = Font(fonts.digit as CTFont)
@@ -351,8 +353,8 @@ struct SplitAmountPad: View {
     /// a share: six digit columns ("$0,000.00" at most), each a strip of 0…9 rolled to its digit;
     /// leading columns fade out and the group re-centres
     private func share(_ friend: Int, _ l: L) -> some View {
-        Canvas { context, size in
-            let now = model.now
+        let now = model.now
+        return Canvas { context, size in
             let dw = SplitAmountPadModel.shareDigit, mw = SplitAmountPadModel.shareMark
             let line = L.shareLine
             let font = Font.system(size: 15, weight: .semibold)
