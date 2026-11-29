@@ -365,6 +365,7 @@ final class BlockRecordings: Recorder {
     func test_widget_stamp_picker() throws { try record(slug: "widget-stamp-picker", loop: 11) }
     func test_workout_stack_list() throws { try record(slug: "workout-stack-list", loop: 11.75) }
     func test_origami_fold_list() throws { try record(slug: "origami-fold-list", loop: 11) }
+    func test_portrait_bend_gallery() throws { try record(slug: "portrait-bend-gallery", loop: 8) }
     func test_jellyfish_sleep_player() throws { try record(slug: "jellyfish-sleep-player", loop: 8) }
     func test_compare_reveal_slider() throws { try record(slug: "compare-reveal-slider", loop: 8) }
     func test_extrusion_recap_story() throws { try record(slug: "extrusion-recap-story", loop: 8) }
@@ -599,6 +600,7 @@ final class BlockRecordings: Recorder {
     func test_spirograph_draw() throws { try record(slug: "spirograph-draw", loop: 16) }
     func test_truchet_wave_tiles() throws { try record(slug: "truchet-wave-tiles", loop: 16) }
     func test_zen_sand_garden() throws { try record(slug: "zen-sand-garden", loop: 18) }
+    func test_rebuild_fund_progress() throws { try record(slug: "rebuild-fund-progress", loop: 8) }
     func test_paper_pleat_progress() throws { try record(slug: "paper-pleat-progress", loop: 7) }
     func test_coral_growth_streak() throws { try record(slug: "coral-growth-streak", loop: 10) }
     func test_espresso_brew_progress() throws { try record(slug: "espresso-brew-progress", loop: 10) }
@@ -676,6 +678,7 @@ final class BlockRecordings: Recorder {
     func test_orbit_picks_sheet() throws { try record(slug: "orbit-picks-sheet", loop: 9.5) }
     func test_stage_card_sheet() throws { try record(slug: "stage-card-sheet", loop: 9) }
     func test_widget_guide_sheet() throws { try record(slug: "widget-guide-sheet", loop: 10.5) }
+    func test_doorway_splash() throws { try record(slug: "doorway-splash", loop: 6) }
     func test_paint_pour_splash() throws { try record(slug: "paint-pour-splash", loop: 4) }
     func test_spin_to_logo_splash() throws { try record(slug: "spin-to-logo-splash", loop: 14) }
     func test_token_fusion_splash() throws { try record(slug: "token-fusion-splash", loop: 7.5) }
