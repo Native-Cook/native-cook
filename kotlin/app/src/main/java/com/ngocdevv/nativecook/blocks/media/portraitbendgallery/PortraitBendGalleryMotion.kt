@@ -8,6 +8,7 @@ internal class PortraitBendGalleryMotion {
     data class Frame(val a: Scene=Scene(),val b: Scene?=null,val mix: Double=0.0,val flash: Double=0.0,val dust: Double=0.0,val grain: Double=0.0,val pill: Double=0.0)
     data class Fade(val from: Scene,val to: Scene,val at: Double)
     companion object {
+        private const val RESUME_GAP_NANOS = 1_000_000_000L
         val names=listOf("Inès, in rust","Mara, champagne","Lou, in tulle","Noor, velvet")
         val numbers=listOf(7,12,19,23)
         fun clamp(x: Double)=x.coerceIn(0.0,1.0)
@@ -47,10 +48,11 @@ internal class PortraitBendGalleryMotion {
         private set
     var inputStarted=false
         private set
-    fun beginInput(time: Double) {
-        if(hold) { now=time; last=time; hold=false; inputStarted=true }
+    private var lastFrameNanos: Long?=null
+    fun beginInput(timeNanos: Long) {
+        if(hold) { now=timeNanos/1e6; lastFrameNanos=timeNanos; hold=false; inputStarted=true }
     }
-    var last=0.0; var now=0.0; var mode=0; var t=0.0; var freeClock=0.0
+    var now=0.0; var mode=0; var t=0.0; var freeClock=0.0
     var pos=0.0; var vel=0.0; var rv=0.0; var down=false; var downAt=0.0; var grab=0.0; var lastTouch=0.0
     var spring=false; var target=0.0; var home=false; var h0=0.0; var h1=0.0; var hAt=0.0; var hDur=0.0
     var open=false; var zFrom=0.0; var zAt=-1e9; var seen=0.0; var tickAt=-1e9; var ticks=0; var taps=0; var pill=0.0
@@ -119,8 +121,8 @@ internal class PortraitBendGalleryMotion {
             }
         }
     }
-    fun stepStill(dt: Double,autoPlay: Boolean): Frame {
-        if(!rmTouched) { if(autoPlay) t=mod(t+dt,8.0); return stillFrame(t) }
+    fun stepStill(loopElapsed: Double,autoPlay: Boolean): Frame {
+        if(!rmTouched) { if(autoPlay) t=mod(t+loopElapsed,8.0); return stillFrame(t) }
         fade?.let { if(now-it.at>=300) { val shown=it.to; fade=next?.let { n -> Fade(shown,n,now) }; next=null } }
         if(!down&&fade==null&&now-lastTouch>=2000) {
             if(rmScene.zoom>0) fadeTo(rmScene.copy(zoom=0.0)) else if(mod(rmScene.shift)!=0.0) fadeTo(Scene())
@@ -128,14 +130,26 @@ internal class PortraitBendGalleryMotion {
         }
         return Frame(a=fade?.from?:rmScene,b=fade?.to,mix=fade?.let { seg(now,it.at,it.at+300) }?:0.0)
     }
-    fun step(time: Double,autoPlay: Boolean,artReady: Boolean=true) {
-        if(!started) { started=true; last=time }
-        if(hold) { last=time; now=time; out=(if(mode==2) stillFrame(0.0) else loopFrame(0.0)).copy(pill=pill) }
+    fun step(frameTimeNanos: Long,autoPlay: Boolean,artReady: Boolean=true) {
+        val previous=if(started) min(lastFrameNanos ?: frameTimeNanos,frameTimeNanos) else frameTimeNanos
+        lastFrameNanos=frameTimeNanos; started=true
+        val time=frameTimeNanos/1e6
+        if(hold) { now=time; out=(if(mode==2) stillFrame(0.0) else loopFrame(0.0)).copy(pill=pill) }
         else {
-            val dt=min(0.05,max(0.0,(time-last)/1000)); last=time; now=time
-            if(mode==2) out=stepStill(dt,autoPlay && phase==2) else {
-                if((autoPlay && phase==2)||mode==1) freeClock=mod(freeClock+dt,8.0); if(mode==1) stepTouch(dt)
-                if(mode==0) { if(autoPlay && phase==2) t=mod(t+dt,8.0); out=loopFrame(t,freeClock) }
+            val elapsed=(time-previous/1e6)/1000
+            val dt=min(0.05, elapsed)
+            // Compare integer timestamps before rounding can move the 1 s boundary.
+            val gapNanos=frameTimeNanos-previous
+            val loopElapsed=when {
+                gapNanos < RESUME_GAP_NANOS -> elapsed
+                gapNanos == RESUME_GAP_NANOS -> 1.0
+                else -> 0.0
+            }
+            now=time
+            if(mode==2) out=stepStill(loopElapsed,autoPlay && phase==2) else {
+                if(mode==1) { freeClock=mod(freeClock+dt,8.0); stepTouch(dt) }
+                else if(autoPlay && phase==2) { freeClock=mod(freeClock+loopElapsed,8.0) }
+                if(mode==0) { if(autoPlay && phase==2) t=mod(t+loopElapsed,8.0); out=loopFrame(t,freeClock) }
                 else out=Frame(a=Scene(pos,rv,zoom=zoom()),dust=freeClock,grain=mod(freeClock*7,1.0))
             }; out=out.copy(pill=pill)
         }

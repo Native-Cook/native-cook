@@ -2,6 +2,8 @@ import Foundation
 
 /// Numeric port of the approved cbe5634a6 motion and readiness gate. Time is in milliseconds.
 final class PortraitBendGalleryMotion {
+    private static let resumeGapNanos: UInt64 = 1_000_000_000
+    static func milliseconds(_ nanos: UInt64) -> Double { Double(nanos)/1e9*1000 }
     struct Scene { var rot = 0.0, speed = 0.0, shift = 0.0, zoom = 0.0 }
     struct Frame { var a = Scene(), b: Scene?; var mix = 0.0, flash = 0.0, dust = 0.0, grain = 0.0, pill = 0.0 }
     struct Fade { var from: Scene, to: Scene; var at: Double }
@@ -44,9 +46,11 @@ final class PortraitBendGalleryMotion {
     private(set) var inputStarted = false
     func startGate(_ time: Double) { if gateStart < 0 { gateStart = time } }
     func beginInput(_ time: Double) {
-        if hold { now = time; last = time; hold = false; inputStarted = true }
+        if hold { now = time; reanchorClock(UInt64((time*1e6).rounded())); hold = false; inputStarted = true }
     }
-    var last = 0.0, now = 0.0, mode = 0, t = 0.0, T = 0.0
+    private var lastFrameNanos: UInt64?
+    func reanchorClock(_ frameTimeNanos: UInt64) { lastFrameNanos = frameTimeNanos }
+    var now = 0.0, mode = 0, t = 0.0, T = 0.0
     var pos = 0.0, vel = 0.0, rv = 0.0, down = false, downAt = 0.0, grab = 0.0, lastTouch = 0.0
     var spring = false, target = 0.0, home = false, h0 = 0.0, h1 = 0.0, hAt = 0.0, hDur = 0.0
     var open = false, zFrom = 0.0, zAt = -1e9, seen = 0.0, tickAt = -1e9, ticks = 0, taps = 0, pill = 0.0
@@ -114,8 +118,8 @@ final class PortraitBendGalleryMotion {
             }
         }
     }
-    func stepStill(_ dt: Double, _ autoPlay: Bool) -> Frame {
-        if !rmTouched { if autoPlay { t = Self.mod(t+dt,8) }; return Self.stillFrame(t) }
+    func stepStill(_ loopElapsed: Double, _ autoPlay: Bool) -> Frame {
+        if !rmTouched { if autoPlay { t = Self.mod(t+loopElapsed,8) }; return Self.stillFrame(t) }
         if let f = fade, now-f.at >= 300 { fade = next.map { Fade(from:f.to,to:$0,at:now) }; next = nil }
         if !down && fade == nil && now-lastTouch >= 2000 {
             if rmScene.zoom > 0 { var s = rmScene; s.zoom = 0; fadeTo(s) }
@@ -124,15 +128,22 @@ final class PortraitBendGalleryMotion {
         }
         return Frame(a:fade?.from ?? rmScene,b:fade?.to,mix:fade.map { Self.seg(now,$0.at,$0.at+300) } ?? 0)
     }
-    func step(_ time: Double, autoPlay: Bool) {
-        if !started { started = true; last = time }
-        if hold { last = time; now = time; out = mode == 2 ? Self.stillFrame(0) : Self.loopFrame(0); out.pill = pill }
+    func step(_ frameTimeNanos: UInt64, autoPlay: Bool) {
+        let previous = started ? min(lastFrameNanos ?? frameTimeNanos,frameTimeNanos) : frameTimeNanos
+        lastFrameNanos = frameTimeNanos; started = true
+        let time = Self.milliseconds(frameTimeNanos)
+        if hold { now = time; out = mode == 2 ? Self.stillFrame(0) : Self.loopFrame(0); out.pill = pill }
         else {
-            let dt = min(0.05,max(0,(time-last)/1000)); last = time; now = time
-            if mode == 2 { out = stepStill(dt,autoPlay && phase == 2) }
+            let elapsed = (time-Self.milliseconds(previous))/1000, dt = min(0.05, elapsed)
+            // Compare integer timestamps before rounding can move the 1 s boundary.
+            let gapNanos = frameTimeNanos - previous
+            let loopElapsed = gapNanos < Self.resumeGapNanos ? elapsed : gapNanos == Self.resumeGapNanos ? 1 : 0
+            now = time
+            if mode == 2 { out = stepStill(loopElapsed,autoPlay && phase == 2) }
             else {
-                if (autoPlay && phase == 2) || mode == 1 { T = Self.mod(T+dt,8) }; if mode == 1 { stepTouch(dt) }
-                if mode == 0 { if autoPlay && phase == 2 { t = Self.mod(t+dt,8) }; out = Self.loopFrame(t,T) }
+                if mode == 1 { T = Self.mod(T+dt,8); stepTouch(dt) }
+                else if autoPlay && phase == 2 { T = Self.mod(T+loopElapsed,8) }
+                if mode == 0 { if autoPlay && phase == 2 { t = Self.mod(t+loopElapsed,8) }; out = Self.loopFrame(t,T) }
                 else { out = Frame(a:Scene(rot:pos,speed:rv,zoom:zoom()),dust:T,grain:Self.mod(T*7,1)) }
             }; out.pill = pill
         }

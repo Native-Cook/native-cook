@@ -18,6 +18,7 @@ internal data class DoorwayFrame(
 internal class DoorwayMotion {
     companion object {
         const val LOOP = 6.0
+        private const val RESUME_GAP_NANOS = 1_000_000_000L
         fun seg(t: Double,a: Double,b: Double) = ((t-a)/(b-a)).coerceIn(0.0,1.0)
         fun io(x: Double) = if(x<.5) 2*x*x else 1-(-2*x+2).pow(2)/2
         fun oc(x: Double) = 1-(1-x).pow(3)
@@ -54,7 +55,8 @@ internal class DoorwayMotion {
     enum class Driver { FOLLOW,TWEEN,DRAG,SPRING,HOLD }
     var mode=Mode.AUTO; var driver=Driver.HOLD
     var t=0.0; var pt=0.0; var th=0.0; var velocity=0.0; var clock=0.0; var ring=0.0
-    var ringOff=0.0; var dustOff=0.0; var idle=0.0; var last: Double?=null
+    var ringOff=0.0; var dustOff=0.0; var idle=0.0
+    private var lastFrameNanos: Long?=null
     var playing=false; var fresh=false; var touching=false; var armed=true
     var tw0=0.0; var tw1=0.0; var twDur=1.0; var twAge=0.0; var twOpen=false; var target=0.0; var edge0=714.0
     var fade=0.0; var fadeOpen=true; var fadeWait=.4
@@ -62,7 +64,7 @@ internal class DoorwayMotion {
     var out=DoorwayFrame()
     fun reduced(enabled: Boolean) {
         if(enabled && mode!=Mode.STILL) { mode=Mode.STILL; fade=0.0; fadeOpen=true; fadeWait=.4 }
-        else if(!enabled && mode==Mode.STILL) { mode=Mode.AUTO; t=0.0; last=null; ringOff=0.0; dustOff=0.0 }
+        else if(!enabled && mode==Mode.STILL) { mode=Mode.AUTO; t=0.0; lastFrameNanos=null; ringOff=0.0; dustOff=0.0 }
     }
     fun takeOver() {
         if(mode!=Mode.AUTO) return
@@ -104,14 +106,23 @@ internal class DoorwayMotion {
         val open=vx< -300 || (vx<=300 && th>.7); driver=Driver.SPRING; target=if(open) 1.4 else 0.0
         if(open && !(playing && pt>.75 && pt<5.6)) { pt=.75; playing=true }
     }
-    fun advance(now: Double,autoPlay: Boolean) {
-        val dt=last?.let { (now-it).coerceIn(0.0,.1) }?:0.0; last=now
+    fun advance(frameTimeNanos: Long,autoPlay: Boolean) {
+        val previous=min(lastFrameNanos ?: frameTimeNanos,frameTimeNanos)
+        val gapNanos=frameTimeNanos-previous
+        val elapsed=frameTimeNanos/1e9-previous/1e9
+        val dt=min(0.1, elapsed)
+        lastFrameNanos=frameTimeNanos
         if(mode==Mode.STILL) {
             if(fadeWait>0) fadeWait=max(0.0,fadeWait-dt) else fade=(fade+if(fadeOpen) dt/.4 else -dt/.4).coerceIn(0.0,1.0)
             out=still(false); return
         }
         if(mode==Mode.AUTO) {
-            if(autoPlay) t=(t+dt)%LOOP; out=frame(t); out.ring+=ringOff; out.dustT+=dustOff; return
+            // Skip long gaps in autoplay. Interaction and still fades use the capped step.
+            if(autoPlay && gapNanos<=RESUME_GAP_NANOS) {
+                val loopElapsed=if(gapNanos==RESUME_GAP_NANOS) 1.0 else elapsed
+                t=(t+loopElapsed)%LOOP
+            }
+            out=frame(t); out.ring+=ringOff; out.dustT+=dustOff; return
         }
         clock+=dt; ring+=dt*PI/6
         val shut=!opening && pt>.4 && frame(pt).gy<=1064

@@ -16,7 +16,7 @@ private struct PortraitBendGallerySurface: UIViewRepresentable {
     func makeUIView(context: Context) -> PortraitBendGalleryView { PortraitBendGalleryView() }
     func updateUIView(_ v: PortraitBendGalleryView,context: Context) {
         v.autoPlay = autoPlay; v.core.setStill(reduced); v.metal.isPaused = !active
-        if !active { v.core.last = CACurrentMediaTime()*1000 }
+        if !active { v.core.reanchorClock(DispatchTime.now().uptimeNanoseconds) }
     }
 }
 
@@ -156,7 +156,8 @@ private final class PortraitBendGalleryView: UIView, MTKViewDelegate, UIGestureR
     func mtkView(_ view: MTKView,drawableSizeWillChange size: CGSize) {}
     func draw(in view: MTKView) {
         guard window != nil, let r = renderer else { return }
-        let time = CACurrentMediaTime()*1000
+        let frameTimeNanos = DispatchTime.now().uptimeNanoseconds
+        let time = PortraitBendGalleryMotion.milliseconds(frameTimeNanos)
         core.startGate(time)
         if !warmed && !core.inputStarted && time-core.gateStart < 1800 {
             if !warmStarted {
@@ -169,7 +170,7 @@ private final class PortraitBendGalleryView: UIView, MTKViewDelegate, UIGestureR
         }
         guard inFlight.wait(timeout:.now()) == .success else { return }
         guard let drawable = view.currentDrawable, let command = r.queue.makeCommandBuffer() else { inFlight.signal(); return }
-        core.step(time,autoPlay:autoPlay)
+        core.step(frameTimeNanos,autoPlay:autoPlay)
         let f = core.out; r.encode(command,drawable.texture,bounds.size,view.drawableSize.width/bounds.width,f)
         let sem = inFlight
         command.addCompletedHandler { [weak self] buffer in

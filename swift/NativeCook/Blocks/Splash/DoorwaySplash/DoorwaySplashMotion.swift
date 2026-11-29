@@ -13,6 +13,7 @@ struct DoorwaySplashFrame {
 
 final class DoorwaySplashMotion {
     static let loop = 6.0
+    private static let resumeGapNanos: UInt64 = 1_000_000_000
     static func seg(_ t: Double, _ a: Double, _ b: Double) -> Double { min(1, max(0, (t-a)/(b-a))) }
     static func io(_ x: Double) -> Double { x < 0.5 ? 2*x*x : 1-pow(-2*x+2, 2)/2 }
     static func oc(_ x: Double) -> Double { 1-pow(1-x, 3) }
@@ -49,7 +50,8 @@ final class DoorwaySplashMotion {
     enum Driver { case follow, tween, drag, spring, hold }
     var mode = Mode.auto, driver = Driver.hold
     var t = 0.0, pt = 0.0, th = 0.0, velocity = 0.0, clock = 0.0, ring = 0.0
-    var ringOff = 0.0, dustOff = 0.0, idle = 0.0, last: Double?
+    var ringOff = 0.0, dustOff = 0.0, idle = 0.0
+    private var lastFrameNanos: UInt64?
     var playing = false, fresh = false, touching = false, armed = true
     var tw0 = 0.0, tw1 = 0.0, twDur = 1.0, twAge = 0.0, twOpen = false, target = 0.0, edge0 = 714.0
     var fade = 0.0, fadeOpen = true, fadeWait = 0.4
@@ -57,7 +59,7 @@ final class DoorwaySplashMotion {
     var out = DoorwaySplashFrame()
     func reduced(_ enabled: Bool) {
         if enabled && mode != .still { mode = .still; fade = 0; fadeOpen = true; fadeWait = 0.4 }
-        else if !enabled && mode == .still { mode = .auto; t = 0; last = nil; ringOff = 0; dustOff = 0 }
+        else if !enabled && mode == .still { mode = .auto; t = 0; lastFrameNanos = nil; ringOff = 0; dustOff = 0 }
     }
     func takeOver() {
         guard mode == .auto else { return }; mode = .live; pt = t; th = Self.theta(t)
@@ -106,15 +108,23 @@ final class DoorwaySplashMotion {
         driver = .spring; target = open ? 1.4 : 0
         if open && !(playing && pt > 0.75 && pt < 5.6) { pt = 0.75; playing = true }
     }
-    func advance(_ now: Double, autoPlay: Bool) {
-        let dt = last.map { min(0.1,max(0,now-$0)) } ?? 0; last = now
+    func advance(_ frameTimeNanos: UInt64, autoPlay: Bool) {
+        let previous = min(lastFrameNanos ?? frameTimeNanos, frameTimeNanos)
+        let gapNanos = frameTimeNanos - previous
+        let elapsed = Double(frameTimeNanos)/1e9 - Double(previous)/1e9
+        let dt = min(0.1, elapsed)
+        lastFrameNanos = frameTimeNanos
         if mode == .still {
             if fadeWait > 0 { fadeWait = max(0,fadeWait-dt) }
             else { fade = min(1,max(0,fade+(fadeOpen ? dt/0.4 : -dt/0.4))) }
             out = Self.still(false); return
         }
         if mode == .auto {
-            if autoPlay { t = (t+dt).truncatingRemainder(dividingBy: Self.loop) }
+            // Skip long gaps in autoplay. Interaction and still fades use the capped step.
+            if autoPlay && gapNanos <= Self.resumeGapNanos {
+                let loopElapsed = gapNanos == Self.resumeGapNanos ? 1 : elapsed
+                t = (t+loopElapsed).truncatingRemainder(dividingBy: Self.loop)
+            }
             out = Self.frame(t); out.ring += ringOff; out.dustT += dustOff; return
         }
         clock += dt; ring += dt * .pi/6

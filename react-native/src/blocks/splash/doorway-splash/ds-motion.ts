@@ -18,6 +18,8 @@ export const TH_MAX = 1.4;
 const CLOSE = 0.8;
 const IDLE = 2.0;
 const FADE = 0.4;
+/** A frame gap over this (s) is a pause, not elapsed loop time: the app was in the background. */
+const RESUME_GAP = 1;
 /** Her steps: the bob's zeros, ph = (t − 0.9)·π/1.15. */
 const STEP_T0 = 0.9;
 const STEP = 1.15;
@@ -452,7 +454,12 @@ function stepDoor(c: Core, dt: number) {
 /** One frame. `now` in ms. */
 function advance(c: Core, now: number, autoPlay: boolean) {
   'worklet';
-  const dt = c.last < 0 ? 0 : Math.min(0.1, (now - c.last) / 1000);
+  // Live steps by the elapsed time capped at 0.1 s (its tweens and spring stay stable); the loop runs on the real
+  // elapsed time, so a slow device keeps the 6 s period, except a gap over RESUME_GAP (back from the background),
+  // which pauses it: the loop goes on where it was, without a jump or a catch-up.
+  const raw = c.last < 0 ? 0 : Math.max(0, (now - c.last) / 1000);
+  const dt = Math.min(0.1, raw);
+  const lt = raw > RESUME_GAP ? 0 : raw;
   c.last = now;
   if (c.mode === MODE.still) {
     if (c.sWait > 0) c.sWait = Math.max(0, c.sWait - dt);
@@ -466,7 +473,7 @@ function advance(c: Core, now: number, autoPlay: boolean) {
     return;
   }
   if (c.mode === MODE.auto) {
-    if (autoPlay) c.t = (c.t + dt) % LOOP;
+    if (autoPlay) c.t = (c.t + lt) % LOOP;
     c.out = loopFrame(c.t, c.ringOff, c.dustOff);
     return;
   }

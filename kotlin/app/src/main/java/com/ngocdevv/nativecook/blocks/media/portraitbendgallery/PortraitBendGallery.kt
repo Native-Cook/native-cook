@@ -70,7 +70,7 @@ internal class PortraitBendGalleryView(context: Context): FrameLayout(context),C
         addView(controls,LayoutParams(-1,-1)); controls.addView(gallery); controls.addView(header); controls.addView(button)
         header.contentDescription="Muse, Studio 8. Women we shot. 48 portraits, drag the arc."
         if(android.os.Build.VERSION.SDK_INT>=28) header.isAccessibilityHeading=true
-        button.contentDescription="Open gallery"; button.isClickable=true; button.setOnClickListener { core.beginInput(System.nanoTime()/1e6); core.openGallery() }
+        button.contentDescription="Open gallery"; button.isClickable=true; button.setOnClickListener { core.beginInput(System.nanoTime()); core.openGallery() }
         gallery.contentDescription="Portraits"; gallery.isFocusable=true
         controls.setOnTouchListener { _,event -> touch(event) }
         // Children expose semantic hit regions; all raw gestures use the same parent state machine.
@@ -121,7 +121,7 @@ internal class PortraitBendGalleryView(context: Context): FrameLayout(context),C
     override fun doFrame(time: Long) {
         scheduled=false; if(!running) return
         val gl=room
-        core.step(time/1e6,autoPlay,gl?.artReady==true)
+        core.step(time,autoPlay,gl?.artReady==true)
         val f=core.out
         gl?.show(f,core.gateStart,core.inputStarted)
         val (ui,caps)=PortraitBendGalleryMotion.alphas(f)
@@ -139,7 +139,7 @@ internal class PortraitBendGalleryView(context: Context): FrameLayout(context),C
         val x=(event.x+offsetX)/d; val y=(event.y+offsetY)/d
         when(event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                core.beginInput(System.nanoTime()/1e6); accepted=true; startX=x; startY=y; moved=false; onPill=x>=210&&x<=363&&y>=782*sy&&y<=782*sy+52
+                core.beginInput(System.nanoTime()); accepted=true; startX=x; startY=y; moved=false; onPill=x>=210&&x<=363&&y>=782*sy&&y<=782*sy+52
                 tracker?.recycle(); tracker=VelocityTracker.obtain().also { it.addMovement(event) }
                 if(accepted) { core.touchDown(); core.pill=if(onPill) 1.0 else 0.0 }
             }
@@ -165,9 +165,9 @@ private class PortraitBendGalleryAdjustable(context: Context,val core: PortraitB
         info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)
     }
     override fun performAccessibilityAction(action: Int,args: android.os.Bundle?): Boolean = when(action) {
-        android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> { core.beginInput(System.nanoTime()/1e6); core.adjust(1.0); true }
-        android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> { core.beginInput(System.nanoTime()/1e6); core.adjust(-1.0); true }
-        android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK -> { core.beginInput(System.nanoTime()/1e6); core.openGallery(); true }
+        android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> { core.beginInput(System.nanoTime()); core.adjust(1.0); true }
+        android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> { core.beginInput(System.nanoTime()); core.adjust(-1.0); true }
+        android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK -> { core.beginInput(System.nanoTime()); core.openGallery(); true }
         else -> super.performAccessibilityAction(action,args)
     }
 }

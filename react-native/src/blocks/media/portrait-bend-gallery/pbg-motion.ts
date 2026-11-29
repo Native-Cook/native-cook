@@ -10,6 +10,8 @@
 
 /** Loop period, s. */
 export const LOOP = 8;
+/** A frame gap over this (s) is a pause, not elapsed loop time: the app was in the background. */
+const RESUME_GAP = 1;
 /** One panel along the ring, rad: (226 + 20) / 1200. */
 export const STEP = (226 + 20) / 1200;
 /** Turn starts, s; each turns the arc one panel over DUR s (back-out, c1 1.1). */
@@ -490,10 +492,11 @@ function stepTouch(c: Core, dt: number) {
   }
 }
 
-function stepStill(c: Core, dt: number, autoPlay: boolean): Frame {
+/** `lt`: the loop's elapsed time (s), uncapped (see `step`). */
+function stepStill(c: Core, lt: number, autoPlay: boolean): Frame {
   'worklet';
   if (!c.rmTouched) {
-    if (autoPlay) c.t = (c.t + dt) % LOOP;
+    if (autoPlay) c.t = (c.t + lt) % LOOP;
     return stillFrame(c.t);
   }
   if (c.fade && c.now - c.fade.at >= FADE_MS) {
@@ -540,17 +543,22 @@ export function step(c: Core, now: number, autoPlay: boolean) {
     c.out = F;
     return;
   }
-  const dt = Math.min(0.05, Math.max(0, (now - c.last) / 1000));
+  // Touch steps by the elapsed time capped at 0.05 s (its springs stay stable); the loop runs on the real elapsed
+  // time, so a slow device keeps the 8 s period, except a gap over RESUME_GAP (back from the background), which
+  // pauses it: the loop goes on where it was, without a jump or a catch-up.
+  const raw = Math.max(0, (now - c.last) / 1000);
+  const dt = Math.min(0.05, raw);
+  const lt = raw > RESUME_GAP ? 0 : raw;
   c.last = now;
   c.now = now;
   let F: Frame;
   if (c.mode === 2) {
-    F = stepStill(c, dt, autoPlay);
+    F = stepStill(c, lt, autoPlay);
   } else {
-    if (autoPlay || c.mode === 1) c.T = (c.T + dt) % LOOP;
+    if (autoPlay || c.mode === 1) c.T = (c.T + (c.mode === 1 ? dt : lt)) % LOOP;
     if (c.mode === 1) stepTouch(c, dt);
     if (c.mode === 0) {
-      if (autoPlay) c.t = (c.t + dt) % LOOP;
+      if (autoPlay) c.t = (c.t + lt) % LOOP;
       F = loopFrame(c.t, c.T);
     } else {
       F = {

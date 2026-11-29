@@ -159,7 +159,7 @@ final class DoorwaySplashView: UIView, MTKViewDelegate {
             // Start autoplay only after complete drawable-pixel pipelines and font/glow work are resident.
             return
         }
-        motion.advance(CACurrentMediaTime(),autoPlay: autoPlay)
+        motion.advance(DispatchTime.now().uptimeNanoseconds,autoPlay: autoPlay)
         let f = motion.out
         pass(cmd,scenePipeline,scene,f,image: nil)
         if motion.mode == .still {

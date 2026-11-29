@@ -96,7 +96,7 @@ internal class DoorwaySplashView(context: Context,private val autoPlay: Boolean)
         if(!active) return
         // Do not advance the first-loop clock until textures and pipelines have been prepared.
         if(renderer.ready) {
-            motion.advance(frameTimeNanos/1e9,autoPlay)
+            motion.advance(frameTimeNanos,autoPlay)
             val packet=DoorwayPacket(motion.out.copy(),if(motion.mode==DoorwayMotion.Mode.STILL) motion.fade else null)
             renderer.packet=packet; type.packet=packet; type.invalidate()
         }
