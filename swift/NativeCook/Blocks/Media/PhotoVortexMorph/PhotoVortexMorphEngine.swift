@@ -448,9 +448,14 @@ final class PhotoVortexMorphEngine {
         }
         let raw = lastDate.map { date.timeIntervalSince($0) } ?? 1.0 / 60
         lastDate = date
-        let dt = min(raw, 0.064)
-        if dt > 0 && width > 0 {
+        // A late frame still moves the loop on by the time it took, so a stall (a busy simulator
+        // while it records) never slows the loop; only each step of the cards is kept short. A gap
+        // of over a second (the app in the background) is not replayed.
+        var left = min(max(raw, 0), 1)
+        while left > 1e-9 && width > 0 {
+            let dt = min(left, 0.064)
             advance(dt: dt, settings: settings)
+            left -= dt
         }
         let fresh = settings.reducedMotion ? 1 : M.easeOut(M.clamp((elapsed - changedAt) / M.captionIn, 0, 1))
         return PhotoVortexMorphFrame(

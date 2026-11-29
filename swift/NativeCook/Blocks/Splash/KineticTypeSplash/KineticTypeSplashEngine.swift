@@ -264,7 +264,9 @@ final class KineticTypeSplashEngine {
             if !auto { startIntro(delay: M.introAt, fast: false) }
         }
         settings = next
-        let dt = min(lastDate.map { date.timeIntervalSince($0) } ?? 1.0 / 60, 0.064)
+        // A late frame still moves the loop on by the time it took (the columns sub-step in
+        // `advance`), so a stall never slows the loop. A gap of over a second is not replayed.
+        let dt = min(max(lastDate.map { date.timeIntervalSince($0) } ?? 1.0 / 60, 0), 1)
         lastDate = date
         if dt > 0 { advance(dt) }
         return KineticTypeSplashFrame(

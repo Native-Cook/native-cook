@@ -658,16 +658,24 @@ fun PhotoVortexMorph(
         val s = m.scene
         while (true) {
             withFrameNanos { frameTime ->
-                val dt = if (last < 0) 1f / 60f else min((frameTime - last) / 1e9f, 0.064f)
+                // A late frame still moves the loop on by the time it took, so a stall never slows
+                // the loop; only each step of the springs is kept short (the cards sub-step below). A
+                // gap of over a second (the app in the background) is not replayed.
+                val dt = if (last < 0) 1f / 60f else min((frameTime - last) / 1e9f, 1f)
                 last = frameTime
                 if (dt <= 0f || m.width == 0f) return@withFrameNanos
                 val now = m.elapsed + dt
                 m.elapsed = now
-                m.tip.step(dt)
-                m.pullX.step(dt)
-                m.pullY.step(dt)
-                m.open.step(dt)
-                m.fade.step(dt)
+                var springLeft = dt
+                while (springLeft > 1e-6f) {
+                    val h = min(springLeft, 0.064f)
+                    m.tip.step(h)
+                    m.pullX.step(h)
+                    m.pullY.step(h)
+                    m.open.step(h)
+                    m.fade.step(h)
+                    springLeft -= h
+                }
                 if (m.fadingTo >= 0 && !m.fade.moving) {
                     // Faded out: jump, then fade back in.
                     m.jump = m.fadingTo

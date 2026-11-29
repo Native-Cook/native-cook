@@ -640,7 +640,9 @@ export function PhotoVortexMorph({ photos = PHOTOS, autoPlay = false, background
   };
 
   useFrameCallback((info) => {
-    const dt = Math.min(info.timeSincePreviousFrame ?? 16, 64) / 1000;
+    // A late frame still moves the loop on by the time it took (the cards sub-step below, the springs
+    // run on their own clock), so a stall never slows the loop. A gap of over a second is skipped.
+    const dt = Math.min(info.timeSincePreviousFrame ?? 16, 1000) / 1000;
     if (dt <= 0) return;
     const { width } = stage.get();
     if (width === 0) return;

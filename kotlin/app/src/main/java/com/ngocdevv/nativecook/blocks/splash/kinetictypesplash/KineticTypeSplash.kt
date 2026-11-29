@@ -440,7 +440,9 @@ fun KineticTypeSplash(
         var lastNanos = -1L
         while (true) {
             withFrameNanos { now ->
-                val dt = if (lastNanos < 0) 1f / 60f else min((now - lastNanos) / 1e9f, 0.064f)
+                // A late frame still moves the loop on by the time it took (the columns sub-step in
+                // `advance`), so a stall never slows the loop. A gap of over a second is skipped.
+                val dt = if (lastNanos < 0) 1f / 60f else min((now - lastNanos) / 1e9f, 1f)
                 lastNanos = now
                 if (dt > 0f) advance(dt)
                 tick.intValue += 1

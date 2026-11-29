@@ -47,8 +47,7 @@ final class EvolveHoldMorphClock: ObservableObject {
     }
     let dt = min(wall, 0.05)
     now += wall
-    let blinkPh = now.truncatingRemainder(dividingBy: 3.6)
-    let blink = blinkPh < 0.14 ? sin(blinkPh / 0.14 * .pi) : 0
+    var blinkPh = now.truncatingRemainder(dividingBy: 3.6)
     var yaw = reduced ? 0 : 0.28 * sin(now * 2 * .pi / 9)
     if auto && !reduced && !hold && now - lastTouch > 3.5
       && (scripted || (c < 0.001 && abs(sq) < 0.004)) {
@@ -83,6 +82,9 @@ final class EvolveHoldMorphClock: ObservableObject {
       sq += sqV * dt
       if hold && !reduced { yaw += sin(now * 46) * 0.05 * c }
     }
+    // While the loop plays itself the blink keeps to it, three to a loop, so every loop is the same.
+    if scripted { blinkPh = loopT.truncatingRemainder(dividingBy: EvolveHoldMorphMotion.loop / 3) }
+    let blink = blinkPh < 0.14 ? sin(blinkPh / 0.14 * .pi) : 0
     hopV -= 1600 * dt
     hop += hopV * dt
     if hop < 0 { hop = 0; hopV = abs(hopV) > 80 ? -hopV * 0.3 : 0 }

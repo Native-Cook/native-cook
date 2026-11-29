@@ -110,7 +110,8 @@ final class ElasticStringQuizDriver:ObservableObject {
     }
     func configure(autoPlay:Bool,reduced:Bool,active:Bool,sound:Bool){self.active=active;self.sound=sound;engine.configure(autoPlay:autoPlay,reduced:reduced);frame=engine.frame;wake()}
     func wake(){if link==nil {let target=ElasticStringQuizDisplayTarget();target.owner=self;self.target=target;let link=CADisplayLink(target:target,selector:#selector(ElasticStringQuizDisplayTarget.tick(_:)));link.add(to:.main,forMode:.common);self.link=link};previous=0;link?.isPaused = !active || engine.pin != nil}
-    func tick(_ link:CADisplayLink){let dt=previous==0 ? 1/60.0 : min(max(link.timestamp-previous,0),0.05);previous=link.timestamp;engine.advance(dt);frame=engine.frame}
+    // Wall time, so a late frame (a busy simulator while it records) never slows the loop; a gap of over a second is skipped.
+    func tick(_ link:CADisplayLink){let dt=previous==0 ? 1/60.0 : min(max(link.timestamp-previous,0),1);previous=link.timestamp;engine.advance(dt);frame=engine.frame}
     func answer(_ i:Int){engine.begin(i);engine.end();wake()}
     func stop(){link?.invalidate();link=nil;target=nil;previous=0;players.forEach{$0.stop()}}
     deinit{link?.invalidate()}

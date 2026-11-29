@@ -496,13 +496,20 @@ fun AuroraGlassWelcome(
         var last = -1L
         while (true) {
             withFrameNanos { now ->
-                val dt = if (last < 0) 0f else min((now - last) / 1e9f, 0.04f)
+                // The sky runs on wall time, so a late frame never slows the loop; only each step of
+                // the tilt springs is kept short. A gap of over a second is not replayed.
+                val dt = if (last < 0) 0f else min((now - last) / 1e9f, 1f)
                 last = now
                 // Under reduced motion the sky still moves, at half speed.
                 motion.clock = (motion.clock + dt * if (reducedMotion) 0.5f else 1f) % LOOP
                 if (motion.since < 10f) motion.since += dt
-                motion.yaw.step(dt)
-                motion.pitch.step(dt)
+                var left = dt
+                while (left > 1e-6f) {
+                    val h = min(left, 0.04f)
+                    motion.yaw.step(h)
+                    motion.pitch.step(h)
+                    left -= h
+                }
             }
         }
     }

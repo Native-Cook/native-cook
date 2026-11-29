@@ -277,7 +277,9 @@ export function KineticTypeSplash({
   }, [auto, clock, hold, looping]);
 
   useFrameCallback((frame) => {
-    const dt = Math.min(frame.timeSincePreviousFrame ?? 16, 64) / 1000;
+    // A late frame still moves the loop on by the time it took (the columns sub-step below), so a
+    // stall never slows the loop. A gap of over a second is skipped.
+    const dt = Math.min(frame.timeSincePreviousFrame ?? 16, 1000) / 1000;
     if (dt <= 0) return;
     time.set(time.get() + dt);
 

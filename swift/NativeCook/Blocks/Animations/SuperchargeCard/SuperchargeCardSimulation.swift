@@ -246,7 +246,9 @@ enum SuperchargeCardSimulation {
 
     static func step(_ state: inout SuperchargeCardState, seconds: Double,
                      configuration: SuperchargeCardConfiguration) {
-        var remaining = max(0, min(seconds, 0.25))
+        // A late frame is cut into bounded steps, so a stall (a busy simulator while it records)
+        // never slows the loop. A gap of over a second (the app in the background) is not replayed.
+        var remaining = max(0, min(seconds, 1))
         var events = 0
         repeat {
             let delta = min(remaining, SuperchargeCardConstants.maxFrame)

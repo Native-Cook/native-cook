@@ -50,7 +50,7 @@ fun ElasticStringQuiz(autoPlay:Boolean=true,sound:Boolean=true){
     DisposableEffect(activity,view){val controller=activity?.window?.let{WindowCompat.getInsetsController(it,view)};val status=controller?.isAppearanceLightStatusBars;val nav=controller?.isAppearanceLightNavigationBars;controller?.isAppearanceLightStatusBars=false;controller?.isAppearanceLightNavigationBars=false;onDispose{status?.let{controller.isAppearanceLightStatusBars=it};nav?.let{controller.isAppearanceLightNavigationBars=it}}}
     var frame by remember{mutableStateOf(engine.frame)}
     val word = renderer.words[frame.w.toInt()]
-    LaunchedEffect(autoPlay,reduced,lifecycle){engine.configure(autoPlay,reduced);frame=engine.frame;lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){var previous=withFrameNanos{it};while(true){val now=withFrameNanos{it};engine.advance(((now-previous)/1e9).coerceIn(0.0,.05));previous=now;frame=engine.frame}}}
+    LaunchedEffect(autoPlay,reduced,lifecycle){engine.configure(autoPlay,reduced);frame=engine.frame;lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){var previous=withFrameNanos{it};while(true){val now=withFrameNanos{it};engine.advance(((now-previous)/1e9).coerceIn(0.0,1.0)) /* wall time: a late frame never slows the loop */;previous=now;frame=engine.frame}}}
     val safeTop=WindowInsets.statusBars.getTop(density)/density.density
     BoxWithConstraints(Modifier.fillMaxSize()){
         val scale=maxWidth.value/402f;val pixels=scale*density.density;val dy=(maxHeight.value/scale-874)/2;val top=-dy;val bottom=maxHeight.value/scale-dy;val hudY=(max(safeTop,20f)+12)/scale-dy

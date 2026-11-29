@@ -209,8 +209,6 @@ export function EvolveHoldMorph({ autoPlay = false }: Props) {
     clock.set(now);
     const s = st.get();
     const dbg = debugT.get();
-    const blinkPh = now % 3.6;
-    const blink = blinkPh < 0.14 ? Math.sin((blinkPh / 0.14) * Math.PI) : 0;
     const sway = reduced ? 0 : 0.28 * Math.sin((now * 2 * Math.PI) / LOOP);
     if (dbg >= 0) {
       const sc = scriptAt(dbg % LOOP);
@@ -280,6 +278,9 @@ export function EvolveHoldMorph({ autoPlay = false }: Props) {
       s.sq += s.sqV * dt;
       if (s.hold === 1 && !reduced) yaw += Math.sin(now * 46) * 0.05 * s.c;
     }
+    // While the loop plays itself the blink keeps to it, three to a loop, so every loop is the same.
+    const blinkPh = s.scripted === 1 ? s.loopT % (LOOP / 3) : now % 3.6;
+    const blink = blinkPh < 0.14 ? Math.sin((blinkPh / 0.14) * Math.PI) : 0;
     s.hopV -= 1600 * dt;
     s.hop += s.hopV * dt;
     if (s.hop < 0) {

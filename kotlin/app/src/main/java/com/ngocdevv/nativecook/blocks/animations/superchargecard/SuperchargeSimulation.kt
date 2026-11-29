@@ -616,7 +616,23 @@ internal class SuperchargeSimulation(var autoPlay: Boolean = false, var reduced:
         }
     }
 
+    /**
+     * A late frame is cut into bounded steps, so a stall never slows the loop. A gap of over a
+     * second (the app in the background) is not replayed.
+     */
     fun step(seconds: Double) {
+        var remaining = clamp(seconds, 0.0, 1.0)
+        var events = 0
+        do {
+            val delta = min(remaining, M.maxFrame)
+            stepBounded(delta)
+            events = events or state.events
+            remaining -= delta
+        } while (remaining > 1e-9)
+        state.events = events
+    }
+
+    private fun stepBounded(seconds: Double) {
         var s = state
         s.events = 0
         s.accumulator += clamp(seconds, 0.0, M.maxFrame)

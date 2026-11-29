@@ -144,7 +144,9 @@ final class AuroraGlassWelcomeEngine {
         }
         let raw = lastDate.map { date.timeIntervalSince($0) } ?? 1.0 / 60
         lastDate = date
-        let dt = min(max(raw, 0), 0.04)
+        // The sky runs on wall time, so a late frame (a busy simulator while it records) never slows
+        // the loop. A gap of over a second (the app in the background) is not replayed.
+        let dt = min(max(raw, 0), 1)
         // Under reduced motion the sky still moves, at half speed.
         clock = (clock + dt * (reducedMotion ? 0.5 : 1)).truncatingRemainder(dividingBy: M.loop)
 

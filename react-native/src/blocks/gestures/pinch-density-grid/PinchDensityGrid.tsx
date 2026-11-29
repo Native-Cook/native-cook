@@ -616,7 +616,9 @@ export function PinchDensityGrid({ plates = PLATES, autoPlay = false, background
   };
 
   useFrameCallback((info) => {
-    const dt = Math.min(info.timeSincePreviousFrame ?? 16, 64) / 1000;
+    // A late frame still moves the loop on by the time it took (the springs run on their own clock),
+    // so a stall never slows the loop. A gap of over a second (the app in the background) is skipped.
+    const dt = Math.min(info.timeSincePreviousFrame ?? 16, 1000) / 1000;
     const s = stage.get();
     if (s.width === 0) return;
     now.set(now.get() + dt);

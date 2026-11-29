@@ -359,7 +359,22 @@ function script(s: State, previous: number, config: Config) {
     s.travel = gliding ? 150 : 30;
   }
 }
+/** A late frame is cut into bounded steps, so a stall never slows the loop. A gap of over a second is skipped. */
 export function step(state: State, seconds: number, config: Config): State {
+  'worklet';
+  let remaining = clamp(seconds, 0, 1);
+  let s = state;
+  let events = 0;
+  do {
+    const delta = Math.min(remaining, M.maxFrame);
+    s = stepBounded(s, delta, config);
+    events |= s.events;
+    remaining -= delta;
+  } while (remaining > 1e-9);
+  s.events = events;
+  return s;
+}
+function stepBounded(state: State, seconds: number, config: Config): State {
   'worklet';
   let s = { ...state, touch: [...state.touch], particles: [...state.particles], events: 0 };
   s.accumulator += clamp(seconds, 0, M.maxFrame);

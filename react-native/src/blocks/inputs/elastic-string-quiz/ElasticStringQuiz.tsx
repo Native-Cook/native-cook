@@ -463,7 +463,8 @@ export function ElasticStringQuiz({
 
   useFrameCallback((info) => {
     const raw = (info.timeSincePreviousFrame ?? 16) / 1000;
-    const dt = Math.min(raw, rate.get() < 1 ? 1 : 0.05) * rate.get();
+    // Wall time, so a late frame never slows the loop; a gap of over a second is skipped.
+    const dt = Math.min(raw, 1) * rate.get();
     if (pinned.get() === 1) return;
     if (auto.get() === 1) {
       T.set((T.get() + dt) % LOOP);

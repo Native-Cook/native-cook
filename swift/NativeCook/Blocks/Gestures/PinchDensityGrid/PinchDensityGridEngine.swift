@@ -468,8 +468,15 @@ final class PinchDensityGridEngine {
         }
         let raw = lastDate.map { date.timeIntervalSince($0) } ?? 1.0 / 60
         lastDate = date
-        let dt = min(raw, 0.064)
-        if dt > 0 && stage.width > 0 { advance(dt: dt) }
+        // A late frame still moves the loop on by the time it took, so a stall (a busy simulator
+        // while it records) never slows the loop; only each step of the springs is kept short. A gap
+        // of over a second (the app in the background) is not replayed.
+        var left = min(max(raw, 0), 1)
+        while left > 1e-9 && stage.width > 0 {
+            let dt = min(left, 0.064)
+            advance(dt: dt)
+            left -= dt
+        }
         return PinchDensityGridScene(
             view: view(),
             now: now,

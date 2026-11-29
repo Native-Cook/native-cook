@@ -698,14 +698,22 @@ fun PinchDensityGrid(
         val m = motion
         while (true) {
             withFrameNanos { frameTime ->
-                val dt = if (last < 0) 1f / 60f else min((frameTime - last) / 1e9f, 0.064f)
+                // A late frame still moves the loop on by the time it took, so a stall never slows
+                // the loop; only each step of the springs is kept short. A gap of over a second (the
+                // app in the background) is not replayed.
+                val dt = if (last < 0) 1f / 60f else min((frameTime - last) / 1e9f, 1f)
                 last = frameTime
                 if (dt <= 0f || m.stage.width == 0f) return@withFrameNanos
                 m.now += dt
-                m.z.step(dt)
-                m.focalY.step(dt)
-                m.sideways.step(dt)
-                m.fade.step(dt)
+                var left = dt
+                while (left > 1e-6f) {
+                    val h = min(left, 0.064f)
+                    m.z.step(h)
+                    m.focalY.step(h)
+                    m.sideways.step(h)
+                    m.fade.step(h)
+                    left -= h
+                }
                 if (m.fadeTo >= 0f && !m.fade.moving) {
                     // Faded out: change, then fade back in.
                     m.z.set(m.fadeTo)

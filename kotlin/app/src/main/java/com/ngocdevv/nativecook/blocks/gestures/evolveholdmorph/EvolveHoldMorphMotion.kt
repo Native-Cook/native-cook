@@ -49,8 +49,7 @@ internal class EvolveHoldMorphDriver {
     fun step(wall: Double, auto: Boolean, reduced: Boolean, buzz: (Int)->Unit): EvolveHoldMorphFrame {
         val dt = min(wall,0.05)
         now += wall
-        val blinkPh = now % 3.6
-        val blink = if(blinkPh < 0.14) sin(blinkPh/0.14*PI) else 0.0
+        var blinkPh = now % 3.6
         var yaw = if(reduced) 0.0 else 0.28*sin(now*2*PI/9)
         if(auto && !reduced && !hold && now-lastTouch > 3.5 && (scripted || (c < 0.001 && abs(sq) < 0.004))) {
             if(!scripted) { scripted = true; loopT = when(stage) {0->0.9;1->3.6;else->6.8} }
@@ -81,6 +80,9 @@ internal class EvolveHoldMorphDriver {
             sq += sqV*dt
             if(hold && !reduced) yaw += sin(now*46)*0.05*c
         }
+        // While the loop plays itself the blink keeps to it, three to a loop, so every loop is the same.
+        if(scripted) blinkPh = loopT % 3.0
+        val blink = if(blinkPh < 0.14) sin(blinkPh/0.14*PI) else 0.0
         hopV -= 1600*dt
         hop += hopV*dt
         if(hop < 0) { hop = 0.0; hopV = if(abs(hopV)>80) -hopV*0.3 else 0.0 }

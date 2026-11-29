@@ -299,7 +299,8 @@ export function AuroraGlassWelcome({ autoPlay = false, onStart, onSignIn }: Prop
   }, [sky, cardIn, reducedMotion]);
 
   useFrameCallback((info) => {
-    const dt = Math.min(info.timeSincePreviousFrame ?? 16, 40) / 1000;
+    // The sky runs on wall time, so a late frame never slows the loop. A gap of over a second is skipped.
+    const dt = Math.min(info.timeSincePreviousFrame ?? 16, 1000) / 1000;
     if (!(dt > 0)) return;
     // Under reduced motion the sky still moves, at half speed.
     clock.set((clock.get() + dt * (reducedMotion ? 0.5 : 1)) % LOOP);
