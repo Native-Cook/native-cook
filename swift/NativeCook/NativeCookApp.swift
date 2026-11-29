@@ -9,7 +9,16 @@ struct NativeCookApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("-frameRecording") {
+                FrameRecordingView(arguments: arguments)
+            } else {
+                RootView()
+            }
+            #else
             RootView()
+            #endif
         }
     }
 }

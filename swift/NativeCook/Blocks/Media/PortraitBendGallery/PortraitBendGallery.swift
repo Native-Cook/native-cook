@@ -20,7 +20,7 @@ private struct PortraitBendGallerySurface: UIViewRepresentable {
     }
 }
 
-private final class PortraitBendGalleryRenderer {
+final class PortraitBendGalleryRenderer {
     struct Uniforms { var scene: SIMD4<Float>, clock: SIMD4<Float>, layout: SIMD4<Float> }
     let queue: MTLCommandQueue, pipeline: MTLRenderPipelineState
     var textures = [MTLTexture]()

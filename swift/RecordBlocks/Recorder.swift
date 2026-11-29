@@ -19,6 +19,22 @@ class Recorder: XCTestCase {
         // by itself only then (`DemoSound` in Shared).
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sound-\(slug)-\(UUID().uuidString)", isDirectory: true)
         let app = XCUIApplication()
+        if FrameRecordingSelection.includes(slug) {
+            XCTAssertFalse(sound, "Audio recordings require the sound recording path")
+            let env = ProcessInfo.processInfo.environment
+            let run = try XCTUnwrap(env["FRAME_RECORD_RUN"], "Stepped recording run ID is required")
+            let source = try XCTUnwrap(env["FRAME_RECORD_SOURCE"], "Stepped recording source SHA is required")
+            app.launchArguments = ["-frameRecording", slug, "-frameRecordingRun", run, "-frameRecordingSource", source]
+            app.launch()
+            let status = app.staticTexts["frame-recording-status"]
+            let finished = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "exists == true AND label != %@", "rendering"),
+                object: status
+            )
+            XCTAssertEqual(XCTWaiter.wait(for: [finished], timeout: 570), .completed, "\(slug): stepped capture timed out")
+            XCTAssertEqual(status.label, "complete")
+            return
+        }
         app.launchArguments = ["-block", slug, "-recording", "1"] + (sound ? ["-recordingSound", folder.path] : [])
         app.launch()
         // The app opens straight on the block (the stage hides the status bar). This waits on the
@@ -72,4 +88,11 @@ enum Needed {
     }()
 
     static func includes(_ slug: String) -> Bool { slugs?.contains(slug) ?? true }
+}
+
+private enum FrameRecordingSelection {
+    static func includes(_ slug: String) -> Bool {
+        let selection = ProcessInfo.processInfo.environment["FRAME_RECORD_SLUGS"] ?? ""
+        return selection.split(separator: ",").contains(Substring(slug))
+    }
 }
