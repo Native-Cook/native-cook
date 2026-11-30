@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Flare Notifications block (blocks/animations/flarenotifications). -->
+<!-- Flare Notifications block (blocks/notifications/flarenotifications). -->
 <resources>
     <string name="flarenotifications_kiln_line">Bạn vừa có đơn hàng</string>
     <string name="flarenotifications_tide_line">Hoa hồng $2.000</string>

@@ -5,7 +5,7 @@ import { Gesture } from 'react-native-gesture-handler';
 import { cancelAnimation, Easing, ReduceMotion, useAnimatedReaction, useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue, withSpring, withTiming, type FrameInfo } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { FLING_PROJECTION_S, PAN_REACH, PAN_RESIST, SNAP_SPRING } from '../../gestures/choose-your-ball/ballPickerGeometry';
+import { FLING_PROJECTION_S, PAN_REACH, PAN_RESIST, SNAP_SPRING } from '../../pickers/choose-your-ball/ballPickerGeometry';
 
 export const LOOP = 13.5;
 const HOLD = 3 / LOOP;

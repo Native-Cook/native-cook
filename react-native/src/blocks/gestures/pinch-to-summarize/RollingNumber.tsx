@@ -1,5 +1,5 @@
 // Copied from charts/line-to-candles-switch/RollingNumber.tsx; adapted for the shot timer: fixed cells, kept leading zeros, no Dynamic Type.
-// Copied again from gestures/pull-lever-refresh/RollingNumber.tsx for pinch-to-summarize: the roll's duration and curve
+// Copied again from progress/pull-lever-refresh/RollingNumber.tsx for pinch-to-summarize: the roll's duration and curve
 // are props (a slow 600 ms reading-time roll and a 520 ms price), and a thousands separator ("1,899").
 import { useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, Text, type TextStyle, View } from 'react-native';

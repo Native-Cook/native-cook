@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Heart Like Burst block (blocks/animations/heartlikeburst). -->
+<!-- Heart Like Burst block (blocks/buttons/heartlikeburst). -->
 <resources>
     <string name="heartlikeburst_heart_action_like">Thích</string>
     <string name="heartlikeburst_heart_action_unlike">Bỏ thích</string>

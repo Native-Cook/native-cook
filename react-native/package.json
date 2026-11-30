@@ -76,7 +76,7 @@
   },
   "expo": {
     "autolinking": {
-      "nativeModulesDir": "./src/blocks/animations/particle-dispersion/native"
+      "nativeModulesDir": "./src/blocks/media/particle-dispersion/native"
     }
   }
 }

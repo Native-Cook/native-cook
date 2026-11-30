@@ -2,49 +2,34 @@
 import XCTest
 
 final class BlockRecordings: Recorder {
-    func test_spectral_capsule_spin() throws { try record(slug: "spectral-capsule-spin", loop: 10) }
+    func test_murmuration_flock() throws { try record(slug: "murmuration-flock", loop: 12) }
     func test_thermal_shape_morph() throws { try record(slug: "thermal-shape-morph", loop: 8) }
     func test_gear_puck_speed_line() throws { try record(slug: "gear-puck-speed-line", loop: 10) }
     func test_hour_scrub_sky() throws { try record(slug: "hour-scrub-sky", loop: 12) }
     func test_gold_dune_contours() throws { try record(slug: "gold-dune-contours", loop: 8) }
-    func test_radar_friend_finder() throws { try record(slug: "radar-friend-finder", loop: 6) }
     func test_robot_mood_companion() throws { try record(slug: "robot-mood-companion", loop: 8.4) }
     func test_plasma_squircle_charge() throws { try record(slug: "plasma-squircle-charge", loop: 6) }
-    func test_twist_glass_stack() throws { try record(slug: "twist-glass-stack", loop: 8) }
     func test_prism_beam_folder() throws { try record(slug: "prism-beam-folder", loop: 8) }
-    func test_ink_drop_bloom() throws { try record(slug: "ink-drop-bloom", loop: 9) }
-    func test_lava_lamp_loader() throws { try record(slug: "lava-lamp-loader", loop: 9) }
     func test_liquid_metal_morph() throws { try record(slug: "liquid-metal-morph", loop: 9) }
-    func test_soap_bubble_pop() throws { try record(slug: "soap-bubble-pop", loop: 8) }
-    func test_orb_ring_morph() throws { try record(slug: "orb-ring-morph", loop: 8) }
-    func test_gem_orb_collect() throws { try record(slug: "gem-orb-collect", loop: 12) }
-    func test_prism_sphere_generating() throws { try record(slug: "prism-sphere-generating", loop: 10) }
     func test_shatter_glass_transition() throws { try record(slug: "shatter-glass-transition", loop: 13.2) }
     func test_supercharge_card() throws { try record(slug: "supercharge-card", loop: 12) }
     func test_turbine_boost_button() throws { try record(slug: "turbine-boost-button", loop: 5) }
-    func test_rocker_light_switch() throws { try record(slug: "rocker-light-switch", loop: 8) }
-    func test_on_air_toggle() throws { try record(slug: "on-air-toggle", loop: 6) }
     func test_glass_split_button() throws { try record(slug: "glass-split-button", loop: 7) }
     func test_live_like_bubble() throws { try record(slug: "live-like-bubble", loop: 9) }
     func test_neon_keycap_press() throws { try record(slug: "neon-keycap-press", loop: 7.2) }
-    func test_tap_earn_coin() throws { try record(slug: "tap-earn-coin", loop: 10, sound: true) }
     func test_sauce_squeeze_cart() throws { try record(slug: "sauce-squeeze-cart", loop: 8) }
-    func test_veg_mode_toggle() throws { try record(slug: "veg-mode-toggle", loop: 7) }
     func test_cork_pop_button() throws { try record(slug: "cork-pop-button", loop: 9) }
     func test_foil_stamp_button() throws { try record(slug: "foil-stamp-button", loop: 8) }
     func test_fuse_burn_button() throws { try record(slug: "fuse-burn-button", loop: 9) }
     func test_matchstick_strike_button() throws { try record(slug: "matchstick-strike-button", loop: 8) }
     func test_piano_key_button() throws { try record(slug: "piano-key-button", loop: 8) }
     func test_popcorn_pop_button() throws { try record(slug: "popcorn-pop-button", loop: 8) }
-    func test_moth_link_bloom() throws { try record(slug: "moth-link-bloom", loop: 8) }
-    func test_cashback_confetti() throws { try record(slug: "cashback-confetti", loop: 6) }
     func test_apply_check_button() throws { try record(slug: "apply-check-button", loop: 5.24) }
     func test_arrow_expand_button() throws { try record(slug: "arrow-expand-button", loop: 3) }
     func test_avatar_call_button() throws { try record(slug: "avatar-call-button", loop: 4.84) }
     func test_depth_button() throws { try record(slug: "depth-button", loop: 4.4) }
     func test_galaxy_button() throws { try record(slug: "galaxy-button", loop: 7) }
     func test_generate_fill_button() throws { try record(slug: "generate-fill-button", loop: 7.6) }
-    func test_glass_loading_button() throws { try record(slug: "glass-loading-button", loop: 6.5) }
     func test_gradient_subscribe_button() throws { try record(slug: "gradient-subscribe-button", loop: 3.3) }
     func test_letter_wave_button() throws { try record(slug: "letter-wave-button", loop: 3.74) }
     func test_like_burst_button() throws { try record(slug: "like-burst-button", loop: 3.5) }
@@ -53,81 +38,42 @@ final class BlockRecordings: Recorder {
     func test_neon_download_button() throws { try record(slug: "neon-download-button", loop: 7.5) }
     func test_order_truck_button() throws { try record(slug: "order-truck-button", loop: 10.9) }
     func test_pay_scan_button() throws { try record(slug: "pay-scan-button", loop: 8.9) }
-    func test_pricing_segmented_button() throws { try record(slug: "pricing-segmented-button", loop: 6) }
     func test_pulse_fab_button() throws { try record(slug: "pulse-fab-button", loop: 2) }
     func test_record_button() throws { try record(slug: "record-button", loop: 5.7) }
     func test_reload_button() throws { try record(slug: "reload-button", loop: 6.21) }
     func test_share_reveal_button() throws { try record(slug: "share-reveal-button", loop: 4.1) }
     func test_slide_to_book_button() throws { try record(slug: "slide-to-book-button", loop: 4.33) }
-    func test_squish_toggle() throws { try record(slug: "squish-toggle", loop: 3.84) }
     func test_submit_confetti_button() throws { try record(slug: "submit-confetti-button", loop: 7.7) }
-    func test_tally_counter_button() throws { try record(slug: "tally-counter-button", loop: 13.44) }
-    func test_thinking_button() throws { try record(slug: "thinking-button", loop: 8.4) }
     func test_ticket_button() throws { try record(slug: "ticket-button", loop: 3.9) }
     func test_tilt_button() throws { try record(slug: "tilt-button", loop: 6.1) }
     func test_kite_wind_card() throws { try record(slug: "kite-wind-card", loop: 8) }
-    func test_skeleton_content_resolve() throws { try record(slug: "skeleton-content-resolve", loop: 10) }
     func test_card_vacuum_seal() throws { try record(slug: "card-vacuum-seal", loop: 6) }
-    func test_coin_pile_collect() throws { try record(slug: "coin-pile-collect", loop: 8) }
     func test_glass_pay_morph() throws { try record(slug: "glass-pay-morph", loop: 4.4) }
     func test_reeded_glass_reveal() throws { try record(slug: "reeded-glass-reveal", loop: 8) }
-    func test_mesh_gradient_weather() throws { try record(slug: "mesh-gradient-weather", loop: 16) }
-    func test_tumble_card_routine() throws { try record(slug: "tumble-card-routine", loop: 9) }
-    func test_daypart_weather_bands() throws { try record(slug: "daypart-weather-bands", loop: 8) }
-    func test_frost_heart_rewards() throws { try record(slug: "frost-heart-rewards", loop: 10, sound: true) }
-    func test_eyewear_lens_tint() throws { try record(slug: "eyewear-lens-tint", loop: 10, sound: true) }
     func test_filament_bulb_dimmer() throws { try record(slug: "filament-bulb-dimmer", loop: 10) }
     func test_gold_emblem_membership() throws { try record(slug: "gold-emblem-membership", loop: 10, sound: true) }
-    func test_perfume_ink_bloom() throws { try record(slug: "perfume-ink-bloom", loop: 10, sound: true) }
-    func test_sapphire_watch_crown() throws { try record(slug: "sapphire-watch-crown", loop: 10, sound: true) }
-    func test_smoked_cloche_reveal() throws { try record(slug: "smoked-cloche-reveal", loop: 10, sound: true) }
-    func test_cashback_cloud_card() throws { try record(slug: "cashback-cloud-card", loop: 9) }
-    func test_dollhouse_floors() throws { try record(slug: "dollhouse-floors", loop: 9) }
-    func test_donut_flavour_picker() throws { try record(slug: "donut-flavour-picker", loop: 7.2) }
-    func test_dot_matrix_widgets() throws { try record(slug: "dot-matrix-widgets", loop: 8) }
     func test_escape_poster_cards() throws { try record(slug: "escape-poster-cards", loop: 8.8) }
-    func test_friend_radar_map() throws { try record(slug: "friend-radar-map", loop: 9, sound: true) }
     func test_glass_orb_shelf() throws { try record(slug: "glass-orb-shelf", loop: 9.6) }
     func test_glass_piggy_savings() throws { try record(slug: "glass-piggy-savings", loop: 7, sound: true) }
     func test_glass_playlist_folder() throws { try record(slug: "glass-playlist-folder", loop: 8, sound: true) }
     func test_holo_cash_card() throws { try record(slug: "holo-cash-card", loop: 8, sound: true) }
-    func test_iced_drink_switcher() throws { try record(slug: "iced-drink-switcher", loop: 7.5) }
-    func test_market_bag_checkout() throws { try record(slug: "market-bag-checkout", loop: 10, sound: true) }
-    func test_nut_milk_flavours() throws { try record(slug: "nut-milk-flavours", loop: 7.8) }
-    func test_parcel_locker_pickup() throws { try record(slug: "parcel-locker-pickup", loop: 10, sound: true) }
-    func test_pixel_trophy_unlock() throws { try record(slug: "pixel-trophy-unlock", loop: 8, sound: true) }
     func test_pop_up_quest_card() throws { try record(slug: "pop-up-quest-card", loop: 9) }
-    func test_quest_map_unroll() throws { try record(slug: "quest-map-unroll", loop: 9) }
-    func test_season_tier_medals() throws { try record(slug: "season-tier-medals", loop: 8, sound: true) }
-    func test_storm_cloud_weather() throws { try record(slug: "storm-cloud-weather", loop: 9, sound: true) }
     func test_tap_ride_pass() throws { try record(slug: "tap-ride-pass", loop: 9, sound: true) }
-    func test_trophy_fan_case() throws { try record(slug: "trophy-fan-case", loop: 8, sound: true) }
     func test_zodiac_jelly_dish() throws { try record(slug: "zodiac-jelly-dish", loop: 8, sound: true) }
     func test_blacklight_flight_passport() throws { try record(slug: "blacklight-flight-passport", loop: 9, sound: true) }
     func test_frost_card_controls() throws { try record(slug: "frost-card-controls", loop: 9, sound: true) }
-    func test_snow_cloud_forecast() throws { try record(slug: "snow-cloud-forecast", loop: 8) }
-    func test_sun_uv_buddy() throws { try record(slug: "sun-uv-buddy", loop: 9, sound: true) }
-    func test_glass_dome_showroom() throws { try record(slug: "glass-dome-showroom", loop: 10) }
-    func test_pineapple_lift_product() throws { try record(slug: "pineapple-lift-product", loop: 7) }
     func test_habitat_specimen_carousel() throws { try record(slug: "habitat-specimen-carousel", loop: 13.5) }
-    func test_ingot_coin_switch() throws { try record(slug: "ingot-coin-switch", loop: 10) }
     func test_elastic_food_cards() throws { try record(slug: "elastic-food-cards", loop: 5.333333333333333) }
     func test_film_negative_card() throws { try record(slug: "film-negative-card", loop: 8) }
     func test_fruit_smoothie_carousel() throws { try record(slug: "fruit-smoothie-carousel", loop: 8) }
     func test_liquid_charge_capsule() throws { try record(slug: "liquid-charge-capsule", loop: 7.5) }
     func test_postcard_stamp_cancel() throws { try record(slug: "postcard-stamp-cancel", loop: 9) }
-    func test_sneaker_parallax_shop() throws { try record(slug: "sneaker-parallax-shop", loop: 7.5) }
     func test_violet_rocker_card() throws { try record(slug: "violet-rocker-card", loop: 10) }
     func test_apex_review_relief() throws { try record(slug: "apex-review-relief", loop: 8) }
-    func test_auric_redeem_points() throws { try record(slug: "auric-redeem-points", loop: 8) }
-    func test_lunar_walking_points() throws { try record(slug: "lunar-walking-points", loop: 8) }
     func test_pearl_jewel_drawer() throws { try record(slug: "pearl-jewel-drawer", loop: 8) }
     func test_prismatic_game_profile() throws { try record(slug: "prismatic-game-profile", loop: 10) }
     func test_tassel_gift_certificate() throws { try record(slug: "tassel-gift-certificate", loop: 8) }
-    func test_trophy_savings_milestone() throws { try record(slug: "trophy-savings-milestone", loop: 5) }
-    func test_city_event_hero() throws { try record(slug: "city-event-hero", loop: 10) }
     func test_grass_timer_carousel() throws { try record(slug: "grass-timer-carousel", loop: 8) }
-    func test_paddock_widget_bento() throws { try record(slug: "paddock-widget-bento", loop: 9) }
     func test_colour_orbit_cards() throws { try record(slug: "colour-orbit-cards", loop: 8) }
     func test_lenticular_edition_pass() throws { try record(slug: "lenticular-edition-pass", loop: 8) }
     func test_dreambook_hinge_journal() throws { try record(slug: "dreambook-hinge-journal", loop: 8) }
@@ -148,7 +94,6 @@ final class BlockRecordings: Recorder {
     func test_referral_reward_card() throws { try record(slug: "referral-reward-card", loop: 14.8) }
     func test_resort_weather_card() throws { try record(slug: "resort-weather-card", loop: 8.8) }
     func test_rising_tour_stack() throws { try record(slug: "rising-tour-stack", loop: 8) }
-    func test_route_progress_card() throws { try record(slug: "route-progress-card", loop: 10) }
     func test_stamped_ticket_pile() throws { try record(slug: "stamped-ticket-pile", loop: 8.6) }
     func test_stay_booking_card() throws { try record(slug: "stay-booking-card", loop: 9.6) }
     func test_trail_photo_fan_card() throws { try record(slug: "trail-photo-fan-card", loop: 5) }
@@ -157,9 +102,18 @@ final class BlockRecordings: Recorder {
     func test_travel_stat_story_card() throws { try record(slug: "travel-stat-story-card", loop: 8.4) }
     func test_trip_album_folder() throws { try record(slug: "trip-album-folder", loop: 10) }
     func test_typed_destination_card() throws { try record(slug: "typed-destination-card", loop: 7.8) }
+    func test_pasta_plate_wheel() throws { try record(slug: "pasta-plate-wheel", loop: 8) }
+    func test_pickle_flavour_wipe() throws { try record(slug: "pickle-flavour-wipe", loop: 10) }
+    func test_camera_carousel_fan() throws { try record(slug: "camera-carousel-fan", loop: 8) }
+    func test_film_poster_carousel() throws { try record(slug: "film-poster-carousel", loop: 7) }
+    func test_menu_product_carousel() throws { try record(slug: "menu-product-carousel", loop: 15.267) }
+    func test_music_cover_carousel() throws { try record(slug: "music-cover-carousel", loop: 7) }
+    func test_poster_glow_carousel() throws { try record(slug: "poster-glow-carousel", loop: 14) }
+    func test_record_stack_deck() throws { try record(slug: "record-stack-deck", loop: 10) }
+    func test_workout_stack_list() throws { try record(slug: "workout-stack-list", loop: 11.75) }
+    func test_cover_flow_vinyl() throws { try record(slug: "cover-flow-vinyl", loop: 12) }
     func test_spark_sphere_score() throws { try record(slug: "spark-sphere-score", loop: 8) }
     func test_thermal_glass_tiles() throws { try record(slug: "thermal-glass-tiles", loop: 8) }
-    func test_rain_window_forecast() throws { try record(slug: "rain-window-forecast", loop: 10) }
     func test_sprout_stats() throws { try record(slug: "sprout-stats", loop: 9) }
     func test_step_parade() throws { try record(slug: "step-parade", loop: 9) }
     func test_isometric_score_gauge() throws { try record(slug: "isometric-score-gauge", loop: 9, sound: true) }
@@ -196,19 +150,39 @@ final class BlockRecordings: Recorder {
     func test_steps_bars_to_spikes() throws { try record(slug: "steps-bars-to-spikes", loop: 8) }
     func test_stress_dot_grid_donut() throws { try record(slug: "stress-dot-grid-donut", loop: 8) }
     func test_swipe_month_donut() throws { try record(slug: "swipe-month-donut", loop: 8.6) }
+    func test_tumble_card_routine() throws { try record(slug: "tumble-card-routine", loop: 9) }
+    func test_dot_matrix_widgets() throws { try record(slug: "dot-matrix-widgets", loop: 8) }
+    func test_great_wave_morning() throws { try record(slug: "great-wave-morning", loop: 9, sound: true) }
+    func test_paddock_widget_bento() throws { try record(slug: "paddock-widget-bento", loop: 9) }
+    func test_card_balance_wallet() throws { try record(slug: "card-balance-wallet", loop: 7) }
+    func test_send_money_cards() throws { try record(slug: "send-money-cards", loop: 10) }
+    func test_mesh_gradient_weather() throws { try record(slug: "mesh-gradient-weather", loop: 16) }
+    func test_watch_case_reveal() throws { try record(slug: "watch-case-reveal", loop: 12) }
+    func test_daypart_weather_bands() throws { try record(slug: "daypart-weather-bands", loop: 8) }
+    func test_eyewear_lens_tint() throws { try record(slug: "eyewear-lens-tint", loop: 10, sound: true) }
+    func test_perfume_ink_bloom() throws { try record(slug: "perfume-ink-bloom", loop: 10, sound: true) }
+    func test_rain_window_forecast() throws { try record(slug: "rain-window-forecast", loop: 10) }
+    func test_sapphire_watch_crown() throws { try record(slug: "sapphire-watch-crown", loop: 10, sound: true) }
+    func test_smoked_cloche_reveal() throws { try record(slug: "smoked-cloche-reveal", loop: 10, sound: true) }
+    func test_bundle_pack_box() throws { try record(slug: "bundle-pack-box", loop: 9) }
+    func test_dollhouse_floors() throws { try record(slug: "dollhouse-floors", loop: 9) }
+    func test_iced_drink_switcher() throws { try record(slug: "iced-drink-switcher", loop: 7.5) }
+    func test_nut_milk_flavours() throws { try record(slug: "nut-milk-flavours", loop: 7.8) }
+    func test_parcel_locker_pickup() throws { try record(slug: "parcel-locker-pickup", loop: 10, sound: true) }
+    func test_storm_cloud_weather() throws { try record(slug: "storm-cloud-weather", loop: 9, sound: true) }
+    func test_snow_cloud_forecast() throws { try record(slug: "snow-cloud-forecast", loop: 8) }
+    func test_glass_dome_showroom() throws { try record(slug: "glass-dome-showroom", loop: 10) }
+    func test_pineapple_lift_product() throws { try record(slug: "pineapple-lift-product", loop: 7) }
+    func test_sneaker_parallax_shop() throws { try record(slug: "sneaker-parallax-shop", loop: 7.5) }
+    func test_city_event_hero() throws { try record(slug: "city-event-hero", loop: 10) }
     func test_address_lookup_map() throws { try record(slug: "address-lookup-map", loop: 10) }
-    func test_floating_label_field() throws { try record(slug: "floating-label-field", loop: 11) }
-    func test_receipt_ink_extract() throws { try record(slug: "receipt-ink-extract", loop: 8) }
-    func test_price_glyph_scatter_slider() throws { try record(slug: "price-glyph-scatter-slider", loop: 8) }
     func test_fuzzy_mood_monster() throws { try record(slug: "fuzzy-mood-monster", loop: 8) }
+    func test_market_bag_checkout() throws { try record(slug: "market-bag-checkout", loop: 10, sound: true) }
+    func test_ramen_bowl_builder() throws { try record(slug: "ramen-bowl-builder", loop: 9) }
     func test_salad_gauge_builder() throws { try record(slug: "salad-gauge-builder", loop: 8) }
     func test_selfie_verify_badge() throws { try record(slug: "selfie-verify-badge", loop: 9.6) }
     func test_omelette_topping_builder() throws { try record(slug: "omelette-topping-builder", loop: 9) }
-    func test_icing_name_form() throws { try record(slug: "icing-name-form", loop: 9) }
-    func test_magnetic_letters_name() throws { try record(slug: "magnetic-letters-name", loop: 9) }
     func test_punch_card_form() throws { try record(slug: "punch-card-form", loop: 9) }
-    func test_sand_pin_code() throws { try record(slug: "sand-pin-code", loop: 10) }
-    func test_spirit_level_slider() throws { try record(slug: "spirit-level-slider", loop: 8) }
     func test_typewriter_signup() throws { try record(slug: "typewriter-signup", loop: 10) }
     func test_donation_sphere_heart() throws { try record(slug: "donation-sphere-heart", loop: 10) }
     func test_terminal_reservation_review() throws { try record(slug: "terminal-reservation-review", loop: 8) }
@@ -216,33 +190,19 @@ final class BlockRecordings: Recorder {
     func test_mood_petal_bowl() throws { try record(slug: "mood-petal-bowl", loop: 8) }
     func test_beam_checkout_stepper() throws { try record(slug: "beam-checkout-stepper", loop: 22) }
     func test_credit_card_flip_form() throws { try record(slug: "credit-card-flip-form", loop: 14.2) }
-    func test_glow_toggle_checklist() throws { try record(slug: "glow-toggle-checklist", loop: 10.4) }
     func test_keycap_mood_input() throws { try record(slug: "keycap-mood-input", loop: 13) }
-    func test_elastic_savings_slider() throws { try record(slug: "elastic-savings-slider", loop: 7.5) }
     func test_emoji_mood_feedback() throws { try record(slug: "emoji-mood-feedback", loop: 8) }
-    func test_exertion_spectrum_slider() throws { try record(slug: "exertion-spectrum-slider", loop: 9.4) }
-    func test_eye_wipe_password_field() throws { try record(slug: "eye-wipe-password-field", loop: 6) }
     func test_loan_step_questions() throws { try record(slug: "loan-step-questions", loop: 9.6) }
     func test_mood_capsule_check_in() throws { try record(slug: "mood-capsule-check-in", loop: 9) }
-    func test_orbit_upload_dropzone() throws { try record(slug: "orbit-upload-dropzone", loop: 9.2) }
-    func test_paper_tape_quantity() throws { try record(slug: "paper-tape-quantity", loop: 7.4) }
     func test_particle_card_details() throws { try record(slug: "particle-card-details", loop: 7.8) }
-    func test_ride_height_filter() throws { try record(slug: "ride-height-filter", loop: 8.6) }
-    func test_shield_password_strength() throws { try record(slug: "shield-password-strength", loop: 10.5) }
     func test_slingshot_send_money() throws { try record(slug: "slingshot-send-money", loop: 9) }
     func test_split_bill_claim() throws { try record(slug: "split-bill-claim", loop: 9.8) }
     func test_swap_success_card() throws { try record(slug: "swap-success-card", loop: 9.6) }
-    func test_unfolding_signature_pad() throws { try record(slug: "unfolding-signature-pad", loop: 10.4) }
     func test_unlocking_checkout_steps() throws { try record(slug: "unlocking-checkout-steps", loop: 10) }
-    func test_yoyo_pull_refresh() throws { try record(slug: "yoyo-pull-refresh", loop: 6) }
-    func test_murmuration_flock() throws { try record(slug: "murmuration-flock", loop: 12) }
-    func test_pinata_smash_reward() throws { try record(slug: "pinata-smash-reward", loop: 8.4) }
     func test_trail_parallax_tracker() throws { try record(slug: "trail-parallax-tracker", loop: 12) }
-    func test_hoop_shot_refresh() throws { try record(slug: "hoop-shot-refresh", loop: 8) }
     func test_serum_dropper_routine() throws { try record(slug: "serum-dropper-routine", loop: 10, sound: true) }
     func test_box_cat_feed() throws { try record(slug: "box-cat-feed", loop: 9) }
     func test_clay_reaction_morph() throws { try record(slug: "clay-reaction-morph", loop: 11) }
-    func test_dice_board_rewards() throws { try record(slug: "dice-board-rewards", loop: 9) }
     func test_evolve_hold_morph() throws { try record(slug: "evolve-hold-morph", loop: 9) }
     func test_jelly_scale_exchange() throws { try record(slug: "jelly-scale-exchange", loop: 10) }
     func test_liquid_art_deck() throws { try record(slug: "liquid-art-deck", loop: 9, sound: true) }
@@ -259,36 +219,26 @@ final class BlockRecordings: Recorder {
     func test_zipper_unlock() throws { try record(slug: "zipper-unlock", loop: 9) }
     func test_auxetic_fit_lab() throws { try record(slug: "auxetic-fit-lab", loop: 8) }
     func test_world_sun_projection() throws { try record(slug: "world-sun-projection", loop: 8) }
-    func test_page_curl_journal() throws { try record(slug: "page-curl-journal", loop: 10) }
     func test_receipt_printer() throws { try record(slug: "receipt-printer", loop: 10) }
     func test_glass_lock_key() throws { try record(slug: "glass-lock-key", loop: 10) }
-    func test_envelope_gift_reveal() throws { try record(slug: "envelope-gift-reveal", loop: 10) }
-    func test_gift_slot_drop() throws { try record(slug: "gift-slot-drop", loop: 10) }
-    func test_glass_disc_onboarding() throws { try record(slug: "glass-disc-onboarding", loop: 10) }
-    func test_gumball_crank() throws { try record(slug: "gumball-crank", loop: 10) }
     func test_habit_bubble_cluster() throws { try record(slug: "habit-bubble-cluster", loop: 10) }
     func test_hold_drag_resize() throws { try record(slug: "hold-drag-resize", loop: 10) }
     func test_mood_orb_jar() throws { try record(slug: "mood-orb-jar", loop: 10) }
     func test_pinch_to_summarize() throws { try record(slug: "pinch-to-summarize", loop: 10) }
-    func test_pull_cord_theme() throws { try record(slug: "pull-cord-theme", loop: 12) }
-    func test_pull_lever_refresh() throws { try record(slug: "pull-lever-refresh", loop: 12) }
     func test_save_to_collection() throws { try record(slug: "save-to-collection", loop: 10) }
     func test_slide_to_answer_cord() throws { try record(slug: "slide-to-answer-cord", loop: 8) }
     func test_tilt_poster_parallax() throws { try record(slug: "tilt-poster-parallax", loop: 10) }
     func test_tilt_swipe_actions() throws { try record(slug: "tilt-swipe-actions", loop: 10) }
     func test_pinch_density_grid() throws { try record(slug: "pinch-density-grid", loop: 12) }
     func test_sticker_board() throws { try record(slug: "sticker-board", loop: 15) }
-    func test_honey_drizzle_stepper() throws { try record(slug: "honey-drizzle-stepper", loop: 6) }
-    func test_dual_range_histogram() throws { try record(slug: "dual-range-histogram", loop: 8) }
+    func test_floating_label_field() throws { try record(slug: "floating-label-field", loop: 11) }
     func test_ghost_complete_field() throws { try record(slug: "ghost-complete-field", loop: 10) }
     func test_mention_autocomplete() throws { try record(slug: "mention-autocomplete", loop: 9) }
     func test_paper_plane_send() throws { try record(slug: "paper-plane-send", loop: 9) }
     func test_scrub_number_field() throws { try record(slug: "scrub-number-field", loop: 9) }
     func test_split_amount_pad() throws { try record(slug: "split-amount-pad", loop: 9) }
     func test_elastic_string_quiz() throws { try record(slug: "elastic-string-quiz", loop: 12) }
-    func test_lens_volume_slider() throws { try record(slug: "lens-volume-slider", loop: 8) }
     func test_particle_ribbon_voice() throws { try record(slug: "particle-ribbon-voice", loop: 9) }
-    func test_agent_status_pill() throws { try record(slug: "agent-status-pill", loop: 8.8) }
     func test_clay_prompt() throws { try record(slug: "clay-prompt", loop: 11, sound: true) }
     func test_mood_mask_voice() throws { try record(slug: "mood-mask-voice", loop: 8) }
     func test_popup_burn_search() throws { try record(slug: "popup-burn-search", loop: 9) }
@@ -297,13 +247,18 @@ final class BlockRecordings: Recorder {
     func test_cross_stitch_input() throws { try record(slug: "cross-stitch-input", loop: 9) }
     func test_dymo_label_input() throws { try record(slug: "dymo-label-input", loop: 9) }
     func test_etch_sketch_signature() throws { try record(slug: "etch-sketch-signature", loop: 10) }
+    func test_icing_name_form() throws { try record(slug: "icing-name-form", loop: 9) }
+    func test_magnetic_letters_name() throws { try record(slug: "magnetic-letters-name", loop: 9) }
+    func test_sand_pin_code() throws { try record(slug: "sand-pin-code", loop: 10) }
     func test_paste_places_import() throws { try record(slug: "paste-places-import", loop: 10) }
     func test_send_amplify_preview() throws { try record(slug: "send-amplify-preview", loop: 8) }
+    func test_glow_file_uploader() throws { try record(slug: "glow-file-uploader", loop: 12) }
     func test_liquid_search_morph() throws { try record(slug: "liquid-search-morph", loop: 8.6) }
     func test_morph_otp_input() throws { try record(slug: "morph-otp-input", loop: 10) }
     func test_pattern_lock_input() throws { try record(slug: "pattern-lock-input", loop: 10) }
     func test_attachment_tray_input() throws { try record(slug: "attachment-tray-input", loop: 10) }
     func test_docking_prompt_card() throws { try record(slug: "docking-prompt-card", loop: 9) }
+    func test_eye_wipe_password_field() throws { try record(slug: "eye-wipe-password-field", loop: 6) }
     func test_folding_message_bar() throws { try record(slug: "folding-message-bar", loop: 8) }
     func test_glow_border_chatbar() throws { try record(slug: "glow-border-chatbar", loop: 7) }
     func test_growing_composer_pill() throws { try record(slug: "growing-composer-pill", loop: 9.4) }
@@ -314,21 +269,22 @@ final class BlockRecordings: Recorder {
     func test_model_picker_prompt() throws { try record(slug: "model-picker-prompt", loop: 8.6) }
     func test_morphing_mic_pill() throws { try record(slug: "morphing-mic-pill", loop: 8.8) }
     func test_orbit_prompt_pill() throws { try record(slug: "orbit-prompt-pill", loop: 9.4) }
+    func test_orbit_upload_dropzone() throws { try record(slug: "orbit-upload-dropzone", loop: 9.2) }
     func test_rainbow_outline_search() throws { try record(slug: "rainbow-outline-search", loop: 7.6) }
     func test_rotating_suggestions_input() throws { try record(slug: "rotating-suggestions-input", loop: 8.4) }
+    func test_shield_password_strength() throws { try record(slug: "shield-password-strength", loop: 10.5) }
     func test_slash_command_input() throws { try record(slug: "slash-command-input", loop: 9.6) }
     func test_smart_token_input() throws { try record(slug: "smart-token-input", loop: 9.6) }
     func test_swipe_reply_composer() throws { try record(slug: "swipe-reply-composer", loop: 8.8) }
     func test_thinking_frame_search() throws { try record(slug: "thinking-frame-search", loop: 9.2) }
     func test_tone_rewrite_composer() throws { try record(slug: "tone-rewrite-composer", loop: 9) }
+    func test_unfolding_signature_pad() throws { try record(slug: "unfolding-signature-pad", loop: 10.4) }
     func test_voice_note_composer() throws { try record(slug: "voice-note-composer", loop: 9) }
     func test_snack_stop_vending() throws { try record(slug: "snack-stop-vending", loop: 8) }
     func test_spring_reorder_checklist() throws { try record(slug: "spring-reorder-checklist", loop: 9) }
     func test_clay_relight_settings() throws { try record(slug: "clay-relight-settings", loop: 10) }
     func test_fridge_door_grocery() throws { try record(slug: "fridge-door-grocery", loop: 9) }
     func test_mailbox_inbox() throws { try record(slug: "mailbox-inbox", loop: 9) }
-    func test_pasta_plate_wheel() throws { try record(slug: "pasta-plate-wheel", loop: 8) }
-    func test_pickle_flavour_wipe() throws { try record(slug: "pickle-flavour-wipe", loop: 10) }
     func test_newspaper_pile_reader() throws { try record(slug: "newspaper-pile-reader", loop: 9) }
     func test_aquarium_feed_list() throws { try record(slug: "aquarium-feed-list", loop: 9) }
     func test_card_catalog_list() throws { try record(slug: "card-catalog-list", loop: 9) }
@@ -337,31 +293,24 @@ final class BlockRecordings: Recorder {
     func test_for_you_insights() throws { try record(slug: "for-you-insights", loop: 9) }
     func test_contact_file_stack() throws { try record(slug: "contact-file-stack", loop: 9) }
     func test_heart_loupe_agenda() throws { try record(slug: "heart-loupe-agenda", loop: 9) }
-    func test_bank_card_picker() throws { try record(slug: "bank-card-picker", loop: 12) }
-    func test_believe_card_carousel() throws { try record(slug: "believe-card-carousel", loop: 4.63) }
-    func test_card_balance_wallet() throws { try record(slug: "card-balance-wallet", loop: 7) }
     func test_donation_fan_carousel() throws { try record(slug: "donation-fan-carousel", loop: 5.366) }
-    func test_film_poster_carousel() throws { try record(slug: "film-poster-carousel", loop: 7) }
-    func test_gift_card_picker() throws { try record(slug: "gift-card-picker", loop: 19.87) }
     func test_memo_card_fan() throws { try record(slug: "memo-card-fan", loop: 8) }
-    func test_menu_product_carousel() throws { try record(slug: "menu-product-carousel", loop: 15.267) }
-    func test_music_cover_carousel() throws { try record(slug: "music-cover-carousel", loop: 7) }
-    func test_poster_glow_carousel() throws { try record(slug: "poster-glow-carousel", loop: 14) }
-    func test_send_money_cards() throws { try record(slug: "send-money-cards", loop: 10) }
     func test_stacked_colour_cards() throws { try record(slug: "stacked-colour-cards", loop: 7.2) }
-    func test_weekend_mood_carousel() throws { try record(slug: "weekend-mood-carousel", loop: 13.8) }
-    func test_widget_stamp_picker() throws { try record(slug: "widget-stamp-picker", loop: 11) }
-    func test_workout_stack_list() throws { try record(slug: "workout-stack-list", loop: 11.75) }
     func test_origami_fold_list() throws { try record(slug: "origami-fold-list", loop: 11) }
+    func test_drone_drop_tracker() throws { try record(slug: "drone-drop-tracker", loop: 9) }
+    func test_friend_radar_map() throws { try record(slug: "friend-radar-map", loop: 9, sound: true) }
+    func test_quest_map_unroll() throws { try record(slug: "quest-map-unroll", loop: 9) }
+    func test_radar_friend_finder() throws { try record(slug: "radar-friend-finder", loop: 6) }
+    func test_route_progress_card() throws { try record(slug: "route-progress-card", loop: 10) }
     func test_portrait_bend_gallery() throws { try record(slug: "portrait-bend-gallery", loop: 8) }
     func test_jellyfish_sleep_player() throws { try record(slug: "jellyfish-sleep-player", loop: 8) }
     func test_compare_reveal_slider() throws { try record(slug: "compare-reveal-slider", loop: 8) }
+    func test_receipt_ink_extract() throws { try record(slug: "receipt-ink-extract", loop: 8) }
     func test_extrusion_recap_story() throws { try record(slug: "extrusion-recap-story", loop: 8) }
     func test_island_print_camera() throws { try record(slug: "island-print-camera", loop: 11) }
     func test_product_relight_studio() throws { try record(slug: "product-relight-studio", loop: 16) }
     func test_shape_shift_viewfinder() throws { try record(slug: "shape-shift-viewfinder", loop: 10) }
     func test_boombox_now_playing() throws { try record(slug: "boombox-now-playing", loop: 15.8) }
-    func test_watch_case_reveal() throws { try record(slug: "watch-case-reveal", loop: 12) }
     func test_woven_speaker_player() throws { try record(slug: "woven-speaker-player", loop: 8) }
     func test_glass_voice_capsule() throws { try record(slug: "glass-voice-capsule", loop: 9) }
     func test_glass_aperture_camera() throws { try record(slug: "glass-aperture-camera", loop: 10, sound: true) }
@@ -383,29 +332,23 @@ final class BlockRecordings: Recorder {
     func test_portrait_filmstrip() throws { try record(slug: "portrait-filmstrip", loop: 8) }
     func test_luma_run_studio() throws { try record(slug: "luma-run-studio", loop: 8) }
     func test_bubble_ring_recorder() throws { try record(slug: "bubble-ring-recorder", loop: 9) }
-    func test_camera_carousel_fan() throws { try record(slug: "camera-carousel-fan", loop: 8) }
     func test_continuous_zoom_grid() throws { try record(slug: "continuous-zoom-grid", loop: 8) }
     func test_dot_matrix_camera_pad() throws { try record(slug: "dot-matrix-camera-pad", loop: 10) }
     func test_filmstrip_arc_scrubber() throws { try record(slug: "filmstrip-arc-scrubber", loop: 10) }
     func test_ink_gradient_song_card() throws { try record(slug: "ink-gradient-song-card", loop: 8) }
     func test_iridescent_cd_flip() throws { try record(slug: "iridescent-cd-flip", loop: 8) }
     func test_light_table_loupe() throws { try record(slug: "light-table-loupe", loop: 9) }
-    func test_mood_shape_mixer() throws { try record(slug: "mood-shape-mixer", loop: 10) }
     func test_morphing_print_layout() throws { try record(slug: "morphing-print-layout", loop: 7) }
     func test_particle_listening_ring() throws { try record(slug: "particle-listening-ring", loop: 6) }
-    func test_record_stack_deck() throws { try record(slug: "record-stack-deck", loop: 10) }
     func test_shake_develop_polaroid() throws { try record(slug: "shake-develop-polaroid", loop: 8) }
     func test_spatial_orbit_mixer() throws { try record(slug: "spatial-orbit-mixer", loop: 10) }
     func test_tape_reel_physics() throws { try record(slug: "tape-reel-physics", loop: 9) }
     func test_tape_shelf_player() throws { try record(slug: "tape-shelf-player", loop: 10) }
     func test_torn_photo_delete() throws { try record(slug: "torn-photo-delete", loop: 9) }
     func test_vinyl_swap_scratch() throws { try record(slug: "vinyl-swap-scratch", loop: 10) }
-    func test_watercolor_voice_orbs() throws { try record(slug: "watercolor-voice-orbs", loop: 10) }
     func test_wave_scrub_slider() throws { try record(slug: "wave-scrub-slider", loop: 8) }
     func test_bubble_media_burst() throws { try record(slug: "bubble-media-burst", loop: 7) }
-    func test_glow_file_uploader() throws { try record(slug: "glow-file-uploader", loop: 12) }
     func test_scatter_grid_album() throws { try record(slug: "scatter-grid-album", loop: 8) }
-    func test_cover_flow_vinyl() throws { try record(slug: "cover-flow-vinyl", loop: 12) }
     func test_film_strip_reel() throws { try record(slug: "film-strip-reel", loop: 14) }
     func test_loupe_magnifier() throws { try record(slug: "loupe-magnifier", loop: 13) }
     func test_orbit_photo_ring() throws { try record(slug: "orbit-photo-ring", loop: 16) }
@@ -413,35 +356,17 @@ final class BlockRecordings: Recorder {
     func test_scatter_collage_hero() throws { try record(slug: "scatter-collage-hero", loop: 15) }
     func test_waveform_scrubber() throws { try record(slug: "waveform-scrubber", loop: 12) }
     func test_morphing_feedback_popover() throws { try record(slug: "morphing-feedback-popover", loop: 8) }
-    func test_notification_stack_expand() throws { try record(slug: "notification-stack-expand", loop: 9) }
-    func test_gel_cube_unbox() throws { try record(slug: "gel-cube-unbox", loop: 7) }
     func test_glass_pour_menu() throws { try record(slug: "glass-pour-menu", loop: 7.2) }
     func test_island_glass_orb() throws { try record(slug: "island-glass-orb", loop: 10) }
     func test_champagne_rsvp() throws { try record(slug: "champagne-rsvp", loop: 10) }
-    func test_pearl_shell_premium() throws { try record(slug: "pearl-shell-premium", loop: 10) }
-    func test_chrome_match_reveal() throws { try record(slug: "chrome-match-reveal", loop: 8, sound: true) }
-    func test_claw_prize_drop() throws { try record(slug: "claw-prize-drop", loop: 9) }
-    func test_coin_drop_reward() throws { try record(slug: "coin-drop-reward", loop: 9) }
-    func test_first_loot_reward() throws { try record(slug: "first-loot-reward", loop: 4, sound: true) }
-    func test_glass_coupon_badge() throws { try record(slug: "glass-coupon-badge", loop: 6) }
-    func test_glass_tiles_fuse() throws { try record(slug: "glass-tiles-fuse", loop: 9) }
     func test_lantern_wish_send() throws { try record(slug: "lantern-wish-send", loop: 9) }
-    func test_star_coupon_tear() throws { try record(slug: "star-coupon-tear", loop: 9) }
-    func test_spilled_coffee_error() throws { try record(slug: "spilled-coffee-error", loop: 9, sound: true) }
     func test_fortune_cookie_crack() throws { try record(slug: "fortune-cookie-crack", loop: 9) }
     func test_frost_wipe_alert() throws { try record(slug: "frost-wipe-alert", loop: 9) }
-    func test_paper_lantern_confirm() throws { try record(slug: "paper-lantern-confirm", loop: 9) }
-    func test_smoke_signal_toast() throws { try record(slug: "smoke-signal-toast", loop: 9) }
     func test_wax_seal_invite() throws { try record(slug: "wax-seal-invite", loop: 10) }
     func test_blur_backdrop_composer() throws { try record(slug: "blur-backdrop-composer", loop: 9) }
-    func test_island_alert_pill() throws { try record(slug: "island-alert-pill", loop: 9) }
-    func test_island_toast_stack() throws { try record(slug: "island-toast-stack", loop: 16) }
-    func test_stacking_toast_feed() throws { try record(slug: "stacking-toast-feed", loop: 10) }
-    func test_streak_flame_takeover() throws { try record(slug: "streak-flame-takeover", loop: 9) }
     func test_ink_wash_page_turn() throws { try record(slug: "ink-wash-page-turn", loop: 10) }
     func test_louver_theme_switch() throws { try record(slug: "louver-theme-switch", loop: 8) }
     func test_clay_category_tabs() throws { try record(slug: "clay-category-tabs", loop: 9) }
-    func test_great_wave_morning() throws { try record(slug: "great-wave-morning", loop: 9, sound: true) }
     func test_deli_grain_tabs() throws { try record(slug: "deli-grain-tabs", loop: 9.6) }
     func test_compass_needle_nav() throws { try record(slug: "compass-needle-nav", loop: 8) }
     func test_elevator_floor_nav() throws { try record(slug: "elevator-floor-nav", loop: 9) }
@@ -459,6 +384,12 @@ final class BlockRecordings: Recorder {
     func test_orbiting_top_tabs() throws { try record(slug: "orbiting-top-tabs", loop: 9) }
     func test_period_stats_switcher() throws { try record(slug: "period-stats-switcher", loop: 10) }
     func test_stack_grid_switcher() throws { try record(slug: "stack-grid-switcher", loop: 9) }
+    func test_notch_radial_menu() throws { try record(slug: "notch-radial-menu", loop: 7) }
+    func test_notification_stack_expand() throws { try record(slug: "notification-stack-expand", loop: 9) }
+    func test_smoke_signal_toast() throws { try record(slug: "smoke-signal-toast", loop: 9) }
+    func test_island_alert_pill() throws { try record(slug: "island-alert-pill", loop: 9) }
+    func test_island_toast_stack() throws { try record(slug: "island-toast-stack", loop: 16) }
+    func test_stacking_toast_feed() throws { try record(slug: "stacking-toast-feed", loop: 10) }
     func test_mesh_gradient_breathe() throws { try record(slug: "mesh-gradient-breathe", loop: 16) }
     func test_solid_morph_onboarding() throws { try record(slug: "solid-morph-onboarding", loop: 9) }
     func test_bell_permission_primer() throws { try record(slug: "bell-permission-primer", loop: 10, sound: true) }
@@ -469,25 +400,28 @@ final class BlockRecordings: Recorder {
     func test_drone_unfold_connect() throws { try record(slug: "drone-unfold-connect", loop: 10) }
     func test_mic_cord_onboarding() throws { try record(slug: "mic-cord-onboarding", loop: 8, sound: true) }
     func test_night_window_sleep() throws { try record(slug: "night-window-sleep", loop: 9) }
-    func test_ramen_bowl_builder() throws { try record(slug: "ramen-bowl-builder", loop: 9) }
     func test_wavy_frame_auction() throws { try record(slug: "wavy-frame-auction", loop: 9, sound: true) }
     func test_ai_feature_tour() throws { try record(slug: "ai-feature-tour", loop: 9, sound: true) }
+    func test_book_fan_signin() throws { try record(slug: "book-fan-signin", loop: 9, sound: true) }
     func test_career_web_onboarding() throws { try record(slug: "career-web-onboarding", loop: 9, sound: true) }
     func test_morph_object_onboarding() throws { try record(slug: "morph-object-onboarding", loop: 9, sound: true) }
     func test_moka_flood_welcome() throws { try record(slug: "moka-flood-welcome", loop: 9.5) }
     func test_dither_asterisk_signin() throws { try record(slug: "dither-asterisk-signin", loop: 7) }
+    func test_warp_coin_welcome() throws { try record(slug: "warp-coin-welcome", loop: 7) }
     func test_constellation_steps_welcome() throws { try record(slug: "constellation-steps-welcome", loop: 10) }
     func test_hot_air_balloon_welcome() throws { try record(slug: "hot-air-balloon-welcome", loop: 10) }
     func test_jigsaw_steps_welcome() throws { try record(slug: "jigsaw-steps-welcome", loop: 10) }
     func test_lighthouse_beam_welcome() throws { try record(slug: "lighthouse-beam-welcome", loop: 10) }
     func test_paper_plane_steps() throws { try record(slug: "paper-plane-steps", loop: 10) }
     func test_seed_sprout_welcome() throws { try record(slug: "seed-sprout-welcome", loop: 10) }
-    func test_buzz_streaks() throws { try record(slug: "buzz-streaks", loop: 12) }
-    func test_lamp_wish_companion() throws { try record(slug: "lamp-wish-companion", loop: 8) }
     func test_find_friends_invite() throws { try record(slug: "find-friends-invite", loop: 7.8) }
     func test_price_tag_welcome() throws { try record(slug: "price-tag-welcome", loop: 8) }
     func test_mascot_social_tour() throws { try record(slug: "mascot-social-tour", loop: 10) }
     func test_rainbow_book_beam() throws { try record(slug: "rainbow-book-beam", loop: 7.6) }
+    func test_believe_card_carousel() throws { try record(slug: "believe-card-carousel", loop: 4.63) }
+    func test_page_curl_journal() throws { try record(slug: "page-curl-journal", loop: 10) }
+    func test_widget_stamp_picker() throws { try record(slug: "widget-stamp-picker", loop: 11) }
+    func test_glass_disc_onboarding() throws { try record(slug: "glass-disc-onboarding", loop: 10) }
     func test_glow_gesture_guide() throws { try record(slug: "glow-gesture-guide", loop: 10.8) }
     func test_archway_zoom_welcome() throws { try record(slug: "archway-zoom-welcome", loop: 10.7) }
     func test_aurora_glass_welcome() throws { try record(slug: "aurora-glass-welcome", loop: 10) }
@@ -505,27 +439,27 @@ final class BlockRecordings: Recorder {
     func test_press_hold_sunrise() throws { try record(slug: "press-hold-sunrise", loop: 9) }
     func test_shape_shuffle_welcome() throws { try record(slug: "shape-shuffle-welcome", loop: 8.8) }
     func test_theme_flavor_carousel() throws { try record(slug: "theme-flavor-carousel", loop: 9.6) }
+    func test_pearl_shell_premium() throws { try record(slug: "pearl-shell-premium", loop: 10) }
     func test_date_chip_calendar() throws { try record(slug: "date-chip-calendar", loop: 10) }
     func test_desk_fan_speed() throws { try record(slug: "desk-fan-speed", loop: 10) }
-    func test_mixing_desk_fader() throws { try record(slug: "mixing-desk-fader", loop: 10) }
-    func test_beam_shape_torch() throws { try record(slug: "beam-shape-torch", loop: 9) }
     func test_glow_dial_reminder() throws { try record(slug: "glow-dial-reminder", loop: 10) }
     func test_heat_shape_picker() throws { try record(slug: "heat-shape-picker", loop: 8) }
     func test_neon_contour_mood() throws { try record(slug: "neon-contour-mood", loop: 8) }
     func test_sky_time_scrub() throws { try record(slug: "sky-time-scrub", loop: 10) }
     func test_twin_ring_time_picker() throws { try record(slug: "twin-ring-time-picker", loop: 9) }
-    func test_wave_field_pad() throws { try record(slug: "wave-field-pad", loop: 9) }
     func test_app_icon_atelier() throws { try record(slug: "app-icon-atelier", loop: 10) }
     func test_wind_chime_tones() throws { try record(slug: "wind-chime-tones", loop: 10, sound: true) }
+    func test_donut_flavour_picker() throws { try record(slug: "donut-flavour-picker", loop: 7.2) }
     func test_icon_era_scrubber() throws { try record(slug: "icon-era-scrubber", loop: 10) }
     func test_island_sleep_dial() throws { try record(slug: "island-sleep-dial", loop: 9) }
     func test_monster_age_picker() throws { try record(slug: "monster-age-picker", loop: 9) }
     func test_tiny_world_picker() throws { try record(slug: "tiny-world-picker", loop: 9) }
     func test_cashback_pick_five() throws { try record(slug: "cashback-pick-five", loop: 9, sound: true) }
-    func test_clean_air_dial() throws { try record(slug: "clean-air-dial", loop: 9, sound: true) }
+    func test_iso_fold_storage() throws { try record(slug: "iso-fold-storage", loop: 8) }
     func test_spin_morph_icons() throws { try record(slug: "spin-morph-icons", loop: 7.2) }
     func test_glass_mood_bloom() throws { try record(slug: "glass-mood-bloom", loop: 10) }
     func test_guest_count_figures() throws { try record(slug: "guest-count-figures", loop: 10) }
+    func test_ingot_coin_switch() throws { try record(slug: "ingot-coin-switch", loop: 10) }
     func test_keypad_theme_wave() throws { try record(slug: "keypad-theme-wave", loop: 10) }
     func test_crayon_box_picker() throws { try record(slug: "crayon-box-picker", loop: 9) }
     func test_dice_roll_picker() throws { try record(slug: "dice-roll-picker", loop: 8) }
@@ -536,9 +470,13 @@ final class BlockRecordings: Recorder {
     func test_velvet_nap_studio() throws { try record(slug: "velvet-nap-studio", loop: 8) }
     func test_four_elements_class_picker() throws { try record(slug: "four-elements-class-picker", loop: 8) }
     func test_magnetic_feeling_field() throws { try record(slug: "magnetic-feeling-field", loop: 8) }
+    func test_bank_card_picker() throws { try record(slug: "bank-card-picker", loop: 12) }
+    func test_gift_card_picker() throws { try record(slug: "gift-card-picker", loop: 19.87) }
+    func test_mood_shape_mixer() throws { try record(slug: "mood-shape-mixer", loop: 10) }
+    func test_watercolor_voice_orbs() throws { try record(slug: "watercolor-voice-orbs", loop: 10) }
+    func test_weekend_mood_carousel() throws { try record(slug: "weekend-mood-carousel", loop: 13.8) }
     func test_morph_bubble_column() throws { try record(slug: "morph-bubble-column", loop: 18) }
     func test_arc_activity_picker() throws { try record(slug: "arc-activity-picker", loop: 8) }
-    func test_bending_line_humidity_slider() throws { try record(slug: "bending-line-humidity-slider", loop: 8) }
     func test_branching_price_wheel() throws { try record(slug: "branching-price-wheel", loop: 8.5) }
     func test_budget_scrub_scale() throws { try record(slug: "budget-scrub-scale", loop: 7) }
     func test_camera_mode_arc_dial() throws { try record(slug: "camera-mode-arc-dial", loop: 8) }
@@ -550,7 +488,6 @@ final class BlockRecordings: Recorder {
     func test_gooey_radial_picker() throws { try record(slug: "gooey-radial-picker", loop: 8) }
     func test_mood_character_dial() throws { try record(slug: "mood-character-dial", loop: 8) }
     func test_moon_orbit_time_scrubber() throws { try record(slug: "moon-orbit-time-scrubber", loop: 9) }
-    func test_notch_radial_menu() throws { try record(slug: "notch-radial-menu", loop: 7) }
     func test_scale_arc_weight_picker() throws { try record(slug: "scale-arc-weight-picker", loop: 8) }
     func test_segmented_ring_selector() throws { try record(slug: "segmented-ring-selector", loop: 8) }
     func test_sleep_range_scale() throws { try record(slug: "sleep-range-scale", loop: 9) }
@@ -581,36 +518,42 @@ final class BlockRecordings: Recorder {
     func test_zen_sand_garden() throws { try record(slug: "zen-sand-garden", loop: 18) }
     func test_rebuild_fund_progress() throws { try record(slug: "rebuild-fund-progress", loop: 8) }
     func test_paper_pleat_progress() throws { try record(slug: "paper-pleat-progress", loop: 7) }
+    func test_yoyo_pull_refresh() throws { try record(slug: "yoyo-pull-refresh", loop: 6) }
     func test_coral_growth_streak() throws { try record(slug: "coral-growth-streak", loop: 10) }
     func test_espresso_brew_progress() throws { try record(slug: "espresso-brew-progress", loop: 10) }
     func test_parcel_pack_progress() throws { try record(slug: "parcel-pack-progress", loop: 10) }
+    func test_skeleton_content_resolve() throws { try record(slug: "skeleton-content-resolve", loop: 10) }
+    func test_spectral_capsule_spin() throws { try record(slug: "spectral-capsule-spin", loop: 10) }
     func test_breath_volume_lungs() throws { try record(slug: "breath-volume-lungs", loop: 8.5) }
     func test_neon_bolt_streak() throws { try record(slug: "neon-bolt-streak", loop: 9.5) }
     func test_pour_jar_goal() throws { try record(slug: "pour-jar-goal", loop: 8) }
-    func test_pressed_stamp_card() throws { try record(slug: "pressed-stamp-card", loop: 10) }
     func test_print_line_scrub() throws { try record(slug: "print-line-scrub", loop: 7.6) }
     func test_trip_line_loader() throws { try record(slug: "trip-line-loader", loop: 8) }
+    func test_hoop_shot_refresh() throws { try record(slug: "hoop-shot-refresh", loop: 8) }
     func test_vitamin_capsule_dose() throws { try record(slug: "vitamin-capsule-dose", loop: 10, sound: true) }
+    func test_agent_status_pill() throws { try record(slug: "agent-status-pill", loop: 8.8) }
     func test_petal_loader_spin() throws { try record(slug: "petal-loader-spin", loop: 6) }
     func test_potion_vial_upload() throws { try record(slug: "potion-vial-upload", loop: 12, sound: true) }
     func test_setup_dome_loader() throws { try record(slug: "setup-dome-loader", loop: 9) }
     func test_timer_pill_expand() throws { try record(slug: "timer-pill-expand", loop: 9) }
-    func test_iso_fold_storage() throws { try record(slug: "iso-fold-storage", loop: 8) }
     func test_setup_checklist_all_set() throws { try record(slug: "setup-checklist-all-set", loop: 9, sound: true) }
+    func test_twist_glass_stack() throws { try record(slug: "twist-glass-stack", loop: 8) }
     func test_walking_steps_buddy() throws { try record(slug: "walking-steps-buddy", loop: 9) }
     func test_xray_bag_scan() throws { try record(slug: "xray-bag-scan", loop: 9) }
     func test_boba_pearl_progress() throws { try record(slug: "boba-pearl-progress", loop: 10) }
     func test_bread_rising_progress() throws { try record(slug: "bread-rising-progress", loop: 9) }
     func test_candle_burn_timer() throws { try record(slug: "candle-burn-timer", loop: 9) }
+    func test_ink_drop_bloom() throws { try record(slug: "ink-drop-bloom", loop: 9) }
     func test_kettle_boil_progress() throws { try record(slug: "kettle-boil-progress", loop: 9) }
     func test_laundry_spin_progress() throws { try record(slug: "laundry-spin-progress", loop: 10) }
+    func test_lava_lamp_loader() throws { try record(slug: "lava-lamp-loader", loop: 9) }
     func test_rocket_launch_progress() throws { try record(slug: "rocket-launch-progress", loop: 10) }
-    func test_verdant_star_rewards() throws { try record(slug: "verdant-star-rewards", loop: 8) }
     func test_vitality_pearl_gauge() throws { try record(slug: "vitality-pearl-gauge", loop: 8) }
     func test_health_age_dial() throws { try record(slug: "health-age-dial", loop: 10) }
     func test_orbit_import() throws { try record(slug: "orbit-import", loop: 10) }
-    func test_geode_focus_reward() throws { try record(slug: "geode-focus-reward", loop: 8) }
     func test_stitch_weave_preview() throws { try record(slug: "stitch-weave-preview", loop: 8) }
+    func test_pull_lever_refresh() throws { try record(slug: "pull-lever-refresh", loop: 12) }
+    func test_prism_sphere_generating() throws { try record(slug: "prism-sphere-generating", loop: 10) }
     func test_sand_hourglass() throws { try record(slug: "sand-hourglass", loop: 18) }
     func test_horizon_upload() throws { try record(slug: "horizon-upload", loop: 9.7) }
     func test_activity_rings() throws { try record(slug: "activity-rings", loop: 7.7) }
@@ -622,6 +565,7 @@ final class BlockRecordings: Recorder {
     func test_data_usage_ring() throws { try record(slug: "data-usage-ring", loop: 7) }
     func test_delivery_steps_progress() throws { try record(slug: "delivery-steps-progress", loop: 13.7) }
     func test_flight_progress() throws { try record(slug: "flight-progress", loop: 7.7) }
+    func test_glass_loading_button() throws { try record(slug: "glass-loading-button", loop: 6.5) }
     func test_goal_score_bar() throws { try record(slug: "goal-score-bar", loop: 8.2) }
     func test_habit_ring() throws { try record(slug: "habit-ring", loop: 8.2) }
     func test_milestone_stepper() throws { try record(slug: "milestone-stepper", loop: 6.5) }
@@ -638,14 +582,46 @@ final class BlockRecordings: Recorder {
     func test_step_planner_progress() throws { try record(slug: "step-planner-progress", loop: 7) }
     func test_streak_steps_widget() throws { try record(slug: "streak-steps-widget", loop: 6.6) }
     func test_stress_arc_gauge() throws { try record(slug: "stress-arc-gauge", loop: 9.6) }
+    func test_thinking_button() throws { try record(slug: "thinking-button", loop: 8.4) }
     func test_timer_border_progress() throws { try record(slug: "timer-border-progress", loop: 8.5) }
     func test_transit_route_progress() throws { try record(slug: "transit-route-progress", loop: 10.8) }
     func test_water_intake_fill() throws { try record(slug: "water-intake-fill", loop: 8.8) }
+    func test_coin_pile_collect() throws { try record(slug: "coin-pile-collect", loop: 8) }
+    func test_gel_cube_unbox() throws { try record(slug: "gel-cube-unbox", loop: 7) }
+    func test_pinata_smash_reward() throws { try record(slug: "pinata-smash-reward", loop: 8.4) }
+    func test_pressed_stamp_card() throws { try record(slug: "pressed-stamp-card", loop: 10) }
+    func test_frost_heart_rewards() throws { try record(slug: "frost-heart-rewards", loop: 10, sound: true) }
+    func test_cashback_cloud_card() throws { try record(slug: "cashback-cloud-card", loop: 9) }
+    func test_chrome_match_reveal() throws { try record(slug: "chrome-match-reveal", loop: 8, sound: true) }
+    func test_claw_prize_drop() throws { try record(slug: "claw-prize-drop", loop: 9) }
+    func test_coin_drop_reward() throws { try record(slug: "coin-drop-reward", loop: 9) }
+    func test_dice_board_rewards() throws { try record(slug: "dice-board-rewards", loop: 9) }
+    func test_first_loot_reward() throws { try record(slug: "first-loot-reward", loop: 4, sound: true) }
+    func test_glass_coupon_badge() throws { try record(slug: "glass-coupon-badge", loop: 6) }
+    func test_pixel_trophy_unlock() throws { try record(slug: "pixel-trophy-unlock", loop: 8, sound: true) }
+    func test_season_tier_medals() throws { try record(slug: "season-tier-medals", loop: 8, sound: true) }
+    func test_star_coupon_tear() throws { try record(slug: "star-coupon-tear", loop: 9) }
+    func test_tap_earn_coin() throws { try record(slug: "tap-earn-coin", loop: 10, sound: true) }
+    func test_trophy_fan_case() throws { try record(slug: "trophy-fan-case", loop: 8, sound: true) }
+    func test_soap_bubble_pop() throws { try record(slug: "soap-bubble-pop", loop: 8) }
+    func test_auric_redeem_points() throws { try record(slug: "auric-redeem-points", loop: 8) }
+    func test_buzz_streaks() throws { try record(slug: "buzz-streaks", loop: 12) }
+    func test_lamp_wish_companion() throws { try record(slug: "lamp-wish-companion", loop: 8) }
+    func test_lunar_walking_points() throws { try record(slug: "lunar-walking-points", loop: 8) }
+    func test_trophy_savings_milestone() throws { try record(slug: "trophy-savings-milestone", loop: 5) }
+    func test_verdant_star_rewards() throws { try record(slug: "verdant-star-rewards", loop: 8) }
+    func test_cashback_confetti() throws { try record(slug: "cashback-confetti", loop: 6) }
+    func test_geode_focus_reward() throws { try record(slug: "geode-focus-reward", loop: 8) }
+    func test_envelope_gift_reveal() throws { try record(slug: "envelope-gift-reveal", loop: 10) }
+    func test_gift_slot_drop() throws { try record(slug: "gift-slot-drop", loop: 10) }
+    func test_gumball_crank() throws { try record(slug: "gumball-crank", loop: 10) }
+    func test_gem_orb_collect() throws { try record(slug: "gem-orb-collect", loop: 12) }
+    func test_streak_flame_takeover() throws { try record(slug: "streak-flame-takeover", loop: 9) }
     func test_message_bottle_share() throws { try record(slug: "message-bottle-share", loop: 10) }
-    func test_bundle_pack_box() throws { try record(slug: "bundle-pack-box", loop: 9) }
-    func test_drone_drop_tracker() throws { try record(slug: "drone-drop-tracker", loop: 9) }
-    func test_book_fan_signin() throws { try record(slug: "book-fan-signin", loop: 9, sound: true) }
+    func test_glass_tiles_fuse() throws { try record(slug: "glass-tiles-fuse", loop: 9) }
+    func test_sun_uv_buddy() throws { try record(slug: "sun-uv-buddy", loop: 9, sound: true) }
     func test_drawer_cabinet_sheet() throws { try record(slug: "drawer-cabinet-sheet", loop: 8) }
+    func test_paper_lantern_confirm() throws { try record(slug: "paper-lantern-confirm", loop: 9) }
     func test_roller_blind_sheet() throws { try record(slug: "roller-blind-sheet", loop: 9) }
     func test_velvet_curtain_sheet() throws { try record(slug: "velvet-curtain-sheet", loop: 9) }
     func test_saved_places_map() throws { try record(slug: "saved-places-map", loop: 7.5) }
@@ -657,6 +633,21 @@ final class BlockRecordings: Recorder {
     func test_orbit_picks_sheet() throws { try record(slug: "orbit-picks-sheet", loop: 9.5) }
     func test_stage_card_sheet() throws { try record(slug: "stage-card-sheet", loop: 9) }
     func test_widget_guide_sheet() throws { try record(slug: "widget-guide-sheet", loop: 10.5) }
+    func test_ride_height_filter() throws { try record(slug: "ride-height-filter", loop: 8.6) }
+    func test_honey_drizzle_stepper() throws { try record(slug: "honey-drizzle-stepper", loop: 6) }
+    func test_dual_range_histogram() throws { try record(slug: "dual-range-histogram", loop: 8) }
+    func test_mixing_desk_fader() throws { try record(slug: "mixing-desk-fader", loop: 10) }
+    func test_beam_shape_torch() throws { try record(slug: "beam-shape-torch", loop: 9) }
+    func test_lens_volume_slider() throws { try record(slug: "lens-volume-slider", loop: 8) }
+    func test_wave_field_pad() throws { try record(slug: "wave-field-pad", loop: 9) }
+    func test_price_glyph_scatter_slider() throws { try record(slug: "price-glyph-scatter-slider", loop: 8) }
+    func test_clean_air_dial() throws { try record(slug: "clean-air-dial", loop: 9, sound: true) }
+    func test_spirit_level_slider() throws { try record(slug: "spirit-level-slider", loop: 8) }
+    func test_bending_line_humidity_slider() throws { try record(slug: "bending-line-humidity-slider", loop: 8) }
+    func test_elastic_savings_slider() throws { try record(slug: "elastic-savings-slider", loop: 7.5) }
+    func test_exertion_spectrum_slider() throws { try record(slug: "exertion-spectrum-slider", loop: 9.4) }
+    func test_paper_tape_quantity() throws { try record(slug: "paper-tape-quantity", loop: 7.4) }
+    func test_tally_counter_button() throws { try record(slug: "tally-counter-button", loop: 13.44) }
     func test_doorway_splash() throws { try record(slug: "doorway-splash", loop: 6) }
     func test_paint_pour_splash() throws { try record(slug: "paint-pour-splash", loop: 4) }
     func test_spin_to_logo_splash() throws { try record(slug: "spin-to-logo-splash", loop: 14) }
@@ -665,7 +656,6 @@ final class BlockRecordings: Recorder {
     func test_glass_icon_reveal() throws { try record(slug: "glass-icon-reveal", loop: 7) }
     func test_horizon_arc_splash() throws { try record(slug: "horizon-arc-splash", loop: 8.5) }
     func test_cheese_drip_burger() throws { try record(slug: "cheese-drip-burger", loop: 8) }
-    func test_warp_coin_welcome() throws { try record(slug: "warp-coin-welcome", loop: 7) }
     func test_paper_cut_diorama_splash() throws { try record(slug: "paper-cut-diorama-splash", loop: 9) }
     func test_liquid_folder_year() throws { try record(slug: "liquid-folder-year", loop: 8.8) }
     func test_farli_dot_splash() throws { try record(slug: "farli-dot-splash", loop: 8) }
@@ -675,10 +665,12 @@ final class BlockRecordings: Recorder {
     func test_particle_fold_splash() throws { try record(slug: "particle-fold-splash", loop: 8) }
     func test_petal_burst_splash() throws { try record(slug: "petal-burst-splash", loop: 8) }
     func test_sketch_coffee_splash() throws { try record(slug: "sketch-coffee-splash", loop: 10) }
+    func test_orb_ring_morph() throws { try record(slug: "orb-ring-morph", loop: 8) }
     func test_foil_monogram_splash() throws { try record(slug: "foil-monogram-splash", loop: 9) }
     func test_kinetic_type_splash() throws { try record(slug: "kinetic-type-splash", loop: 9.6) }
     func test_pill_rise_splash() throws { try record(slug: "pill-rise-splash", loop: 11) }
     func test_back_online_plug() throws { try record(slug: "back-online-plug", loop: 7) }
+    func test_spilled_coffee_error() throws { try record(slug: "spilled-coffee-error", loop: 9, sound: true) }
     func test_floating_letters_stir() throws { try record(slug: "floating-letters-stir", loop: 10) }
     func test_glyph_reflow_edit() throws { try record(slug: "glyph-reflow-edit", loop: 9) }
     func test_rotating_word_headline() throws { try record(slug: "rotating-word-headline", loop: 8) }
@@ -714,4 +706,12 @@ final class BlockRecordings: Recorder {
     func test_weight_wave_wall() throws { try record(slug: "weight-wave-wall", loop: 7) }
     func test_particle_word_morph() throws { try record(slug: "particle-word-morph", loop: 16) }
     func test_spring_letters() throws { try record(slug: "spring-letters", loop: 12) }
+    func test_rocker_light_switch() throws { try record(slug: "rocker-light-switch", loop: 8) }
+    func test_on_air_toggle() throws { try record(slug: "on-air-toggle", loop: 6) }
+    func test_veg_mode_toggle() throws { try record(slug: "veg-mode-toggle", loop: 7) }
+    func test_moth_link_bloom() throws { try record(slug: "moth-link-bloom", loop: 8) }
+    func test_pull_cord_theme() throws { try record(slug: "pull-cord-theme", loop: 12) }
+    func test_glow_toggle_checklist() throws { try record(slug: "glow-toggle-checklist", loop: 10.4) }
+    func test_pricing_segmented_button() throws { try record(slug: "pricing-segmented-button", loop: 6) }
+    func test_squish_toggle() throws { try record(slug: "squish-toggle", loop: 3.84) }
 }

@@ -5,7 +5,7 @@ import SwiftUI
 // the characters the two strings share keep their identity and glide to their new place; removed
 // ones leave (up, right, shrink, blur, fade) and added ones arrive (rise, grow, sharpen, fade),
 // each a beat after the one before it. Every glyph can be sent back in while it is still leaving.
-// Mirrors gestures/choose-your-ball/MorphingText.tsx.
+// Mirrors pickers/choose-your-ball/MorphingText.tsx.
 
 struct HabitatSpecimenCarouselMorphingText: View {
     /// The string to show. Changing it starts the morph.

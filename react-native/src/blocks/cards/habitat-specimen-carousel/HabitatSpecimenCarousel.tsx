@@ -20,7 +20,7 @@ import { HabitatHint } from './HabitatHint';
 import { EXCHANGE_DRIFT, type HabitatTab, signatureEnvelope, specimenDistance, useHabitatMotion } from './HabitatMotion';
 import { HOP_HEIGHT, hopLift, landEnvelope } from './HabitatRig';
 import { HabitatPanels } from './HabitatPanels';
-import { MorphingText } from '../../gestures/choose-your-ball/MorphingText';
+import { MorphingText } from '../../pickers/choose-your-ball/MorphingText';
 import { TextSwap } from './HabitatTextMotion';
 import { HABITAT_EFFECT } from './HabitatShaders';
 import { HabitatSignature } from './HabitatSignature';

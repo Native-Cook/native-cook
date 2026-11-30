@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { MorphingText } from '../../gestures/choose-your-ball/MorphingText';
+import { MorphingText } from '../../pickers/choose-your-ball/MorphingText';
 
 export type HabitatIdentitySpec = { name: string; species: string };
 export type HabitatIdentityTextProps = {
