@@ -58,7 +58,7 @@ struct FrameRecordingView: View {
                           revision.range(of: "^[0-9a-f]{40}$", options: .regularExpression) != nil else {
                         throw FrameRecordingError("Missing recording slug, run identity or source SHA")
                     }
-                    let source = try RecordingFrameSource.make(slug)
+                    let source = try await RecordingFrameSource.make(slug)
                     try await FrameRecording.write(source, slug: slug, run: run, revision: revision)
                     status = "complete"
                 } catch {
@@ -137,7 +137,8 @@ private enum FrameRecording {
                 AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
             ],
             AVVideoCompressionPropertiesKey: [
-                AVVideoAverageBitRateKey: 20_000_000,
+                // 20 Mbit/s, or less for a loop long enough to pass the 22 MB budget (about 17 MB).
+                AVVideoAverageBitRateKey: min(20_000_000, Int(136_000_000 / source.loop)),
                 AVVideoExpectedSourceFrameRateKey: fps,
                 AVVideoAllowFrameReorderingKey: false,
             ],

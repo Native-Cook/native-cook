@@ -338,6 +338,9 @@ final class PinchDensityGridEngine {
     private var lastAuto: Bool?
 
     private let impact = UIImpactFeedbackGenerator(style: .light)
+    /// Hands over a plate's sharp copy at once instead of fetching it, already faded in (a stepped
+    /// recording, which has every photo before its first frame).
+    var sharpSource: ((Int) -> UIImage?)?
 
     // MARK: Photos
 
@@ -367,6 +370,10 @@ final class PinchDensityGridEngine {
         guard from <= to else { return }
         for i in from...to where !requested.contains(i) {
             requested.insert(i)
+            if let image = sharpSource?(i) {
+                sharp[i] = PinchDensityGridPhoto(image: image, at: now - M.imageFade)
+                continue
+            }
             let address = PinchDensityGridPlate.uri(plates[i].id, width: M.sharpWidth)
             Task { @MainActor [weak self] in
                 let image = await PinchDensityGridPhotos.load(address, cached: false)

@@ -33,29 +33,11 @@ struct WorkoutStackList: View {
             TimelineView(.animation(paused: !(autoplaying || manualAnimating))) { timeline in
                 let shown = displayedScene(at: timeline.date)
                 ZStack(alignment: .topLeading) {
-                    WorkoutStackListModel.Palette.background
-                    WorkoutStackListRenderer(
-                        layer: .list,
+                    Self.layers(
                         scene: shown,
-                        width: proxy.size.width,
-                        height: proxy.size.height,
+                        size: proxy.size,
                         reduceMotion: reduceMotion,
-                        pressedCategory: pressedCategory,
-                        cardPress: cardPress,
-                        backPress: backPress
-                    )
-                    WorkoutStackListRenderer.TabBar(
-                        scene: shown,
-                        width: proxy.size.width,
-                        height: proxy.size.height,
-                        reduceTransparency: reduceTransparency
-                    )
-                    WorkoutStackListRenderer(
-                        layer: .detail,
-                        scene: shown,
-                        width: proxy.size.width,
-                        height: proxy.size.height,
-                        reduceMotion: reduceMotion,
+                        reduceTransparency: reduceTransparency,
                         pressedCategory: pressedCategory,
                         cardPress: cardPress,
                         backPress: backPress
@@ -135,6 +117,46 @@ struct WorkoutStackList: View {
                 }
             }
         }
+    }
+
+    /// One frame of the block: the list, the tab bar over it and the detail page over both.
+    @ViewBuilder
+    static func layers(
+        scene: WorkoutStackListModel.Scene,
+        size: CGSize,
+        reduceMotion: Bool,
+        reduceTransparency: Bool,
+        pressedCategory: Int? = nil,
+        cardPress: Double = 1,
+        backPress: Double = 1
+    ) -> some View {
+        WorkoutStackListModel.Palette.background
+        WorkoutStackListRenderer(
+            layer: .list,
+            scene: scene,
+            width: size.width,
+            height: size.height,
+            reduceMotion: reduceMotion,
+            pressedCategory: pressedCategory,
+            cardPress: cardPress,
+            backPress: backPress
+        )
+        WorkoutStackListRenderer.TabBar(
+            scene: scene,
+            width: size.width,
+            height: size.height,
+            reduceTransparency: reduceTransparency
+        )
+        WorkoutStackListRenderer(
+            layer: .detail,
+            scene: scene,
+            width: size.width,
+            height: size.height,
+            reduceMotion: reduceMotion,
+            pressedCategory: pressedCategory,
+            cardPress: cardPress,
+            backPress: backPress
+        )
     }
 
     private func displayedScene(at date: Date) -> WorkoutStackListModel.Scene {

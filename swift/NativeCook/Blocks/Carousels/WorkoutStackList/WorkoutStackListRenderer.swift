@@ -70,7 +70,7 @@ struct WorkoutStackListRenderer: View, Animatable {
         let rect = CGRect(x: x, y: pose.top, width: cardWidth, height: cardHeight)
         let radius = model.Deck.radius * effectiveScale
         var card = context
-        card.opacity = pose.opacity
+        card.opacity *= pose.opacity
         card.clip(to: Path(roundedRect: rect, cornerRadius: radius, style: .continuous))
         card.fill(Path(rect), with: .color(category.color))
 
@@ -122,7 +122,7 @@ struct WorkoutStackListRenderer: View, Animatable {
 
         let reveal = WorkoutStackListModel.segment(scene.open, 0.45...1)
         var calendar = detail
-        calendar.opacity = reveal
+        calendar.opacity *= reveal
         calendar.translateBy(
             x: 0,
             y: WorkoutStackListModel.Detail.collapsedShift * CGFloat(1 - scene.scroll) + (reduceMotion ? 0 : 12 * CGFloat(1 - reveal))
@@ -130,7 +130,7 @@ struct WorkoutStackListRenderer: View, Animatable {
         drawCalendar(in: &calendar)
 
         var cards = detail
-        cards.opacity = reveal
+        cards.opacity *= reveal
         cards.translateBy(x: 0, y: reduceMotion ? 0 : 12 * CGFloat(1 - reveal))
         drawCards(in: &cards)
         drawDetailHeader(in: &detail)
@@ -154,7 +154,7 @@ struct WorkoutStackListRenderer: View, Animatable {
         )
         let radius = model.mix(model.Deck.radius * source.scale, 0, open)
         var hero = context
-        hero.opacity = reduceMotion ? scene.open : 1
+        hero.opacity *= reduceMotion ? scene.open : 1
         hero.clip(to: Path(roundedRect: rect, cornerRadius: radius, style: .continuous))
         hero.fill(Path(rect), with: .color(model.Palette.background))
         drawCover(WorkoutStackListAssets.image(category.image), in: rect, context: &hero)
@@ -162,7 +162,7 @@ struct WorkoutStackListRenderer: View, Animatable {
         let portraitOpacity = model.segment(scene.open, 0.2...0.8)
         if portraitOpacity > 0 {
             var portrait = hero
-            portrait.opacity = portraitOpacity
+            portrait.opacity *= portraitOpacity
             let image = categoryIndex == model.crossfitIndex
                 ? WorkoutStackListAssets.image("WorkoutStackList-hero-crossfit.jpg")
                 : WorkoutStackListAssets.image(category.image)
@@ -188,7 +188,7 @@ struct WorkoutStackListRenderer: View, Animatable {
             + model.mix(source.top + 84.3 - model.Detail.titleInkTop, 0, open)
             - model.Detail.heroScrollAway * CGFloat(scene.scroll)
         var title = context
-        title.opacity = reduceMotion ? scene.open : 1
+        title.opacity *= reduceMotion ? scene.open : 1
         drawLabel(
             name,
             font: WorkoutStackListAssets.futuraBold,
@@ -232,7 +232,7 @@ struct WorkoutStackListRenderer: View, Animatable {
         for (rowIndex, week) in model.weeks.enumerated() {
             var row = context
             if rowIndex > 0 {
-                row.opacity = scene.month
+                row.opacity *= scene.month
                 row.translateBy(x: 0, y: -12 * CGFloat(1 - scene.month))
             }
             let rowTop = detail.numbersTop - 12 + detail.monthRow * CGFloat(rowIndex)
@@ -276,7 +276,7 @@ struct WorkoutStackListRenderer: View, Animatable {
         let labelY = model.Detail.labelTop + model.Detail.listScroll * CGFloat(1 - scene.scroll)
         if scene.month < 1 {
             var label = context
-            label.opacity = 1 - scene.month
+            label.opacity *= 1 - scene.month
             drawText(
                 "Live Class Schedule",
                 font: WorkoutStackListAssets.poppinsSemibold,
@@ -465,7 +465,7 @@ struct WorkoutStackListRenderer: View, Animatable {
     private func drawDetailHeader(in context: inout GraphicsContext) {
         let model = WorkoutStackListModel.self
         var header = context
-        header.opacity = model.segment(scene.open, 0.5...1)
+        header.opacity *= model.segment(scene.open, 0.5...1)
         var backContext = header
         let backCenter = CGPoint(x: model.Header.side + 12, y: model.Header.top + 12)
         backContext.translateBy(x: backCenter.x, y: backCenter.y)
@@ -478,7 +478,7 @@ struct WorkoutStackListRenderer: View, Animatable {
         backContext.stroke(back, with: .color(model.Palette.white), style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
         if scene.month > 0 {
             var month = header
-            month.opacity = scene.month
+            month.opacity *= scene.month
             drawText("April", font: WorkoutStackListAssets.poppinsSemibold, size: 20, color: model.Palette.white, at: CGPoint(x: 0, y: model.Header.top), width: width, alignment: .center, in: &month)
         }
         drawBell(x: width - model.Header.side - model.Header.icon, y: model.Header.top, in: &header)

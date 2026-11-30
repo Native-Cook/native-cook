@@ -89,7 +89,7 @@ struct PinchDensityGrid: View {
 }
 
 /// Draws one frame into a Canvas, the way the RN version records it into a Skia picture.
-private struct PinchDensityGridPainter {
+struct PinchDensityGridPainter {
     let scene: PinchDensityGridScene
     let plates: [PinchDensityGridPlate]
     let background: UInt32
@@ -418,6 +418,9 @@ final class PinchDensityGridCopies {
     }
 
     private var ladders: [Key: Ladder] = [:]
+    /// Makes a missing copy on the spot instead of off the main thread, so every frame is drawn
+    /// from its final copies (a stepped recording renders each frame once, complete).
+    var synchronous = false
 
     /// `source`, or a copy of it no larger than `width` by `height` pixels.
     func image(_ source: UIImage, width: Double, height: Double) -> UIImage {
@@ -451,6 +454,11 @@ final class PinchDensityGridCopies {
         guard fill < 1 else { return (ladder.cut, ladder.part) }
         let level = Int(ceil(log(1 / fill) / log(Self.step) - 1e-9))
         if let hit = ladder.sizes[level] { return (hit, ladder.part) }
+        if synchronous, let cut = ladder.cut.cgImage, let made = Self.shrink(cut, by: pow(Self.step, -Double(level))) {
+            let copy = UIImage(cgImage: made, scale: source.scale, orientation: source.imageOrientation)
+            ladder.sizes[level] = copy
+            return (copy, ladder.part)
+        }
         if !ladder.making.contains(level), let cut = ladder.cut.cgImage {
             // Made off the main thread; until it is ready the next larger copy is drawn (or the
             // photo itself), which the renderer resamples as before.
