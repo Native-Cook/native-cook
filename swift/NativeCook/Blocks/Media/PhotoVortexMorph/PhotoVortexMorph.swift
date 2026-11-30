@@ -18,8 +18,13 @@ struct PhotoVortexMorph: View {
     var onLayoutChange: ((Int) -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
     // The cards' motion lives in a plain object stepped once a frame, like the RN frame callback.
     @State private var engine = PhotoVortexMorphEngine()
+    // Each photo at the few sizes the cards are drawn at, made once and kept.
+    @State private var copies = PhotoVortexMorphCopies()
+    // Every label as a picture, set once.
+    @State private var labels = PhotoVortexMorphInk()
 
     var body: some View {
         // The block draws under the system bars and keeps its labels clear of them itself.
@@ -50,7 +55,7 @@ struct PhotoVortexMorph: View {
         return TimelineView(.animation) { timeline in
             let frame = engine.step(to: timeline.date, width: size.width, height: size.height, settings: settings)
             Canvas(rendersAsynchronously: false) { context, _ in
-                PhotoVortexMorphPainter(frame: frame, background: background, top: insets.top, bottom: insets.bottom, reducedMotion: reduceMotion)
+                PhotoVortexMorphPainter(frame: frame, background: background, top: insets.top, bottom: insets.bottom, reducedMotion: reduceMotion, copies: copies, labels: labels, scale: displayScale)
                     .draw(in: &context)
             }
         }
@@ -90,6 +95,10 @@ private struct PhotoVortexMorphPainter {
     let top: Double
     let bottom: Double
     let reducedMotion: Bool
+    let copies: PhotoVortexMorphCopies
+    let labels: PhotoVortexMorphInk
+    /// Pixels per point.
+    let scale: Double
 
     private typealias M = PhotoVortexMorphMetrics
 
@@ -115,8 +124,12 @@ private struct PhotoVortexMorphPainter {
                 // The half-plane on one side of the line through the middle across card 0's spoke.
                 half.clip(to: Path(CGRect(x: side < 0 ? -far : 0, y: -far, width: far, height: far * 2)).applying(turn))
                 let start = side < 0 ? 0 : n / 2
-                for k in 0..<n {
-                    drawCard(in: &half, (start + k) % n)
+                // The half is drawn into a layer that is clipped once, instead of clipping each of
+                // its forty turned cards, which held the ring to about 15 fps.
+                half.drawLayer { layer in
+                    for k in 0..<n {
+                        drawCard(in: &layer, (start + k) % n, exact: true)
+                    }
                 }
             }
         } else {
@@ -133,7 +146,9 @@ private struct PhotoVortexMorphPainter {
     /// The card's pose is the React Native version's perspective matrix about the card's middle; a
     /// GraphicsContext takes affine transforms only, so it is drawn with that matrix's linear part,
     /// which is exact for a flat card and within a few percent for the slightly tipped ones.
-    private func drawCard(in context: inout GraphicsContext, _ i: Int) {
+    /// `exact` draws the photo cut to the card instead of clipping it to the card, for the ring at
+    /// rest, whose cards are all turned (a turned clip is costly to draw).
+    private func drawCard(in context: inout GraphicsContext, _ i: Int, exact: Bool = false) {
         let s = frame.state
         let o = i * M.k
         let w = s[o + M.w]
@@ -146,14 +161,15 @@ private struct PhotoVortexMorphPainter {
         let cP = cos(pitch), sP = sin(pitch)
         let cR = cos(roll), sR = sin(roll)
         var card = context
-        card.concatenate(CGAffineTransform(
+        let affine = CGAffineTransform(
             a: cY * cR + sY * sP * sR,
             b: cP * sR,
             c: -cY * sR + sY * sP * cR,
             d: cP * cR,
             tx: s[o + M.x],
             ty: s[o + M.y]
-        ))
+        )
+        card.concatenate(affine)
         let rect = CGRect(x: -w / 2, y: -h / 2, width: w, height: h)
         card.opacity = frame.alpha
         card.fill(Path(rect), with: .color(Color(hex: M.cardTone)))
@@ -164,11 +180,44 @@ private struct PhotoVortexMorphPainter {
         let ih = loaded.image.size.height
         let fit = max(w / iw, h / ih)
         card.opacity = frame.alpha * shown
-        card.clip(to: Path(rect))
-        card.draw(
-            Image(uiImage: loaded.image).interpolation(.medium),
-            in: CGRect(x: -iw * fit / 2, y: -ih * fit / 2, width: iw * fit, height: ih * fit)
+        // Only the middle of a photo ever shows on a card, so the renderer is given just that part
+        // (the card's own, or what the widest and the tallest card shape show), at its size on screen.
+        var part = CGRect(x: 0, y: 0, width: 1, height: 1)
+        if exact {
+            let keepW = min(1, w / (iw * fit))
+            let keepH = min(1, h / (ih * fit))
+            part = CGRect(x: (1 - keepW) / 2, y: (1 - keepH) / 2, width: keepW, height: keepH)
+        } else {
+            card.clip(to: Path(rect))
+        }
+        if !exact, aspects.contains(w / h) {
+            let keepW = min(1, ih * aspects.upperBound / iw)
+            let keepH = min(1, iw / aspects.lowerBound / ih)
+            part = CGRect(x: (1 - keepW) / 2, y: (1 - keepH) / 2, width: keepW, height: keepH)
+        }
+        let copy = copies.image(
+            loaded.image,
+            part: part,
+            width: iw * fit * hypot(affine.a, affine.b) * scale,
+            height: ih * fit * hypot(affine.c, affine.d) * scale
         )
+        card.draw(
+            Image(uiImage: copy.image).interpolation(.medium),
+            in: CGRect(
+                x: -iw * fit / 2 + copy.part.minX * iw * fit,
+                y: -ih * fit / 2 + copy.part.minY * ih * fit,
+                width: copy.part.width * iw * fit,
+                height: copy.part.height * ih * fit
+            )
+        )
+    }
+
+    /// Every shape (width over height) a card takes in the five layouts, with room for a spring's overshoot.
+    private var aspects: ClosedRange<Double> {
+        let tile = (frame.width - M.gridGap * Double(M.gridCols - 1)) / Double(M.gridCols)
+        let row = (frame.height - M.gridGap * Double(M.gridRows - 1)) / Double(M.gridRows)
+        let shapes = [M.ringCardW / M.ringCardH, M.driftCardW / M.driftCardH, M.stackW / M.stackH, M.stripW / M.stripH, row > 0 ? tile / row : 1]
+        return (shapes.min()! * 0.94)...(shapes.max()! * 1.06)
     }
 
     // MARK: Labels
@@ -214,10 +263,9 @@ private struct PhotoVortexMorphPainter {
     private func drawText(_ string: String, font: String, size: CGFloat, in context: inout GraphicsContext, x: Double, baseline: Double, alpha: Double) {
         var layer = context
         layer.opacity = alpha
-        let resolved = layer.resolve(Text(string).font(.custom(font, fixedSize: size)).foregroundColor(.white))
-        let bounds = resolved.measure(in: CGSize(width: 10_000, height: 10_000))
-        let ascent = resolved.firstBaseline(in: bounds)
-        layer.draw(resolved, in: CGRect(x: x, y: baseline - ascent, width: bounds.width, height: bounds.height))
+        let t = layer.transform
+        let label = labels.label(string, font: font, size: size, color: .white, scale: scale, zoom: hypot(t.a, t.b), in: layer)
+        layer.draw(Image(uiImage: label.image), in: CGRect(x: x, y: baseline - label.ascent, width: label.size.width, height: label.size.height))
     }
 }
 
@@ -237,7 +285,17 @@ enum PhotoVortexMorphSkiaText {
         return font
     }
 
+    private nonisolated(unsafe) static var widths: [String: Double] = [:]
+
     static func width(_ text: String, _ font: CTFont) -> Double {
+        let key = "\(CTFontCopyPostScriptName(font))|\(CTFontGetSize(font))|\(text)"
+        if let hit = widths[key] { return hit }
+        let measured = measure(text, font)
+        widths[key] = measured
+        return measured
+    }
+
+    private static func measure(_ text: String, _ font: CTFont) -> Double {
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
         let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         guard ink.width > 0 else { return 0 }
@@ -261,5 +319,142 @@ enum PhotoVortexMorphSkiaText {
             x += advance(String(letter), font) + tracking
         }
         return (letters, at, x - tracking)
+    }
+}
+
+/// A photo drawn smaller than its pixels is resampled by SwiftUI's renderer to the exact size on
+/// screen, and the cards change size every frame while they move, so every photo was resampled and
+/// sent to the GPU again on every frame (on the simulator 40 of them took 60 to 80 ms). The cards
+/// instead draw a copy made ahead, the largest of a ladder of sizes a quarter octave apart that is
+/// not larger than the card. The renderer keeps a copy it only enlarges, so a copy is resampled
+/// once, and enlarging it by at most 19 % looks the same.
+final class PhotoVortexMorphCopies {
+    private static let step = pow(2.0, 0.25)
+    private static let queue = DispatchQueue(label: "PhotoVortexMorph.copies", qos: .userInitiated)
+
+    private struct Key: Hashable {
+        let source: ObjectIdentifier
+        let box: [Int]
+    }
+
+    private final class Ladder {
+        weak var source: UIImage?
+        let cut: UIImage
+        let part: CGRect
+        var sizes: [Int: UIImage] = [:]
+        var making: Set<Int> = []
+
+        init(source: UIImage, cut: UIImage, part: CGRect) {
+            self.source = source
+            self.cut = cut
+            self.part = part
+        }
+    }
+
+    private var ladders: [Key: Ladder] = [:]
+
+    /// `source`, or a copy of it no larger than `width` by `height` pixels.
+    func image(_ source: UIImage, width: Double, height: Double) -> UIImage {
+        image(source, part: CGRect(x: 0, y: 0, width: 1, height: 1), width: width, height: height).image
+    }
+
+    /// A copy of the `part` (a unit rectangle) of `source`, for the whole of `source` drawn `width` by
+    /// `height` pixels, and the part of `source` it holds (the asked part rounded out to pixels).
+    func image(_ source: UIImage, part: CGRect, width: Double, height: Double) -> (image: UIImage, part: CGRect) {
+        let whole = CGRect(x: 0, y: 0, width: 1, height: 1)
+        guard let cg = source.cgImage, width > 0, height > 0 else { return (source, whole) }
+        let w = Double(cg.width)
+        let h = Double(cg.height)
+        let box = CGRect(x: floor(part.minX * w), y: floor(part.minY * h), width: 0, height: 0)
+            .union(CGRect(x: ceil(part.maxX * w), y: ceil(part.maxY * h), width: 0, height: 0))
+            .intersection(CGRect(x: 0, y: 0, width: w, height: h))
+        guard !box.isEmpty else { return (source, whole) }
+        let key = Key(source: ObjectIdentifier(source), box: [Int(box.minX), Int(box.minY), Int(box.width), Int(box.height)])
+        let ladder: Ladder
+        if let hit = ladders[key], hit.source === source {
+            ladder = hit
+        } else {
+            // A photo that was let go of takes its copies with it.
+            ladders = ladders.filter { $0.value.source != nil }
+            let all = box.size == CGSize(width: w, height: h)
+            let cut = all ? source : cg.cropping(to: box).map { UIImage(cgImage: $0, scale: source.scale, orientation: source.imageOrientation) } ?? source
+            ladder = Ladder(source: source, cut: cut, part: all || cut === source ? whole : CGRect(x: box.minX / w, y: box.minY / h, width: box.width / w, height: box.height / h))
+            ladders[key] = ladder
+        }
+        let fill = min(width / w, height / h)
+        guard fill < 1 else { return (ladder.cut, ladder.part) }
+        let level = Int(ceil(log(1 / fill) / log(Self.step) - 1e-9))
+        if let hit = ladder.sizes[level] { return (hit, ladder.part) }
+        if !ladder.making.contains(level), let cut = ladder.cut.cgImage {
+            // Made off the main thread; until it is ready the next larger copy is drawn (or the
+            // photo itself), which the renderer resamples as before.
+            ladder.making.insert(level)
+            let scale = source.scale
+            let orientation = source.imageOrientation
+            Self.queue.async {
+                let made = Self.shrink(cut, by: pow(Self.step, -Double(level))).map { UIImage(cgImage: $0, scale: scale, orientation: orientation) }
+                DispatchQueue.main.async {
+                    ladder.making.remove(level)
+                    if let made { ladder.sizes[level] = made }
+                }
+            }
+        }
+        let larger = ladder.sizes.keys.filter { $0 < level }.max()
+        return (larger.flatMap { ladder.sizes[$0] } ?? ladder.cut, ladder.part)
+    }
+
+    private static func shrink(_ image: CGImage, by factor: Double) -> CGImage? {
+        let w = max(1, Int(Double(image.width) * factor))
+        let h = max(1, Int(Double(image.height) * factor))
+        let space = image.colorSpace ?? CGColorSpaceCreateDeviceRGB()
+        let info = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        guard let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: info) else { return nil }
+        context.interpolationQuality = .high
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        return context.makeImage()
+    }
+}
+
+/// The labels drawn as pictures. A Canvas sets every string it draws again on every frame, and
+/// while accessibility is on (it is whenever the simulator is driven or recorded by a tool) each one
+/// is also registered as an accessibility label, at a cost that grows with the number drawn: the
+/// letter-by-letter labels took 10 ms a frame. Each label is set once, by SwiftUI as before, at the
+/// pixel density it is drawn at (a ladder 1/16 octave apart if it were ever drawn enlarged).
+final class PhotoVortexMorphInk {
+    struct Label {
+        let image: UIImage
+        let size: CGSize
+        let ascent: Double
+    }
+
+    private struct Key: Hashable {
+        let string: String
+        let font: String
+        let size: CGFloat
+        let color: Color
+        let scale: Double
+        let zoom: Int
+    }
+
+    private var labels: [Key: Label] = [:]
+
+    /// `string` set for drawing at `scale` pixels per point, enlarged `zoom` times.
+    func label(_ string: String, font: String, size: CGFloat, color: Color, scale: Double, zoom: Double, in context: GraphicsContext) -> Label {
+        let step = Int(floor(log2(max(zoom, 0.01)) * 16 + 1e-6))
+        let key = Key(string: string, font: font, size: size, color: color, scale: scale, zoom: step)
+        if let hit = labels[key] { return hit }
+        let text = Text(string).font(.custom(font, fixedSize: size)).foregroundColor(color)
+        let resolved = context.resolve(text)
+        let bounds = resolved.measure(in: CGSize(width: 10_000, height: 10_000))
+        let ascent = resolved.firstBaseline(in: bounds)
+        let image = MainActor.assumeIsolated { () -> UIImage in
+            let renderer = ImageRenderer(content: text.frame(width: bounds.width, height: bounds.height, alignment: .topLeading))
+            renderer.scale = scale * pow(2, Double(step) / 16)
+            renderer.isOpaque = false
+            return renderer.uiImage ?? UIImage()
+        }
+        let label = Label(image: image, size: bounds, ascent: ascent)
+        labels[key] = label
+        return label
     }
 }

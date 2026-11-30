@@ -373,13 +373,24 @@ enum WorkoutStackListAssets {
 #endif
     }()
 
+    /// Decoded once: an image from the asset catalog is otherwise decoded again each time the
+    /// renderer lets go of it.
+    private static var decoded: [String: UIImage] = [:]
+
+    static let copies = WorkoutStackListCopies()
+
+    static let labels = WorkoutStackListInk()
+
     static func image(_ name: String) -> UIImage {
         _ = registered
+        if let hit = decoded[name] { return hit }
         guard let image = UIImage(named: name) else {
             assertionFailure("Missing Workout Stack List image: \(name)")
             return UIImage()
         }
-        return image
+        let ready = image.preparingForDisplay() ?? image
+        decoded[name] = ready
+        return ready
     }
 
     static func font(_ name: String, size: CGFloat) -> Font {
@@ -394,5 +405,146 @@ enum WorkoutStackListAssets {
             return .systemFont(ofSize: size)
         }
         return font
+    }
+}
+
+/// The photos as the renderer is given them. A photo drawn smaller than its pixels is resampled by
+/// SwiftUI's renderer to the exact size on screen, and the cards change size every frame while the
+/// deck moves, so the photos were resampled and sent to the GPU again on every frame (and, with
+/// more of them than the renderer keeps, decoded again too). Each photo is instead cut to the part
+/// a card shows, and drawn from the largest of a ladder of sizes a quarter octave apart that is not
+/// larger than it is on screen. The renderer keeps a copy it only enlarges, so each copy is made
+/// once, and enlarging it by at most 19 % looks the same.
+final class WorkoutStackListCopies {
+    private static let step = pow(2.0, 0.25)
+    private static let queue = DispatchQueue(label: "WorkoutStackList.copies", qos: .userInitiated)
+
+    private struct Key: Hashable {
+        let source: ObjectIdentifier
+        let box: [Int]
+    }
+
+    private final class Ladder {
+        weak var source: UIImage?
+        let cut: UIImage
+        let part: CGRect
+        var sizes: [Int: UIImage] = [:]
+        var making: Set<Int> = []
+
+        init(source: UIImage, cut: UIImage, part: CGRect) {
+            self.source = source
+            self.cut = cut
+            self.part = part
+        }
+    }
+
+    private var ladders: [Key: Ladder] = [:]
+
+    /// `source`, or a copy of it no larger than `width` by `height` pixels.
+    func image(_ source: UIImage, width: Double, height: Double) -> UIImage {
+        image(source, part: CGRect(x: 0, y: 0, width: 1, height: 1), width: width, height: height).image
+    }
+
+    /// A copy of the `part` (a unit rectangle) of `source`, for the whole of `source` drawn `width` by
+    /// `height` pixels, and the part of `source` it holds (the asked part rounded out to pixels).
+    func image(_ source: UIImage, part: CGRect, width: Double, height: Double) -> (image: UIImage, part: CGRect) {
+        let whole = CGRect(x: 0, y: 0, width: 1, height: 1)
+        guard let cg = source.cgImage, width > 0, height > 0 else { return (source, whole) }
+        let w = Double(cg.width)
+        let h = Double(cg.height)
+        let box = CGRect(x: floor(part.minX * w), y: floor(part.minY * h), width: 0, height: 0)
+            .union(CGRect(x: ceil(part.maxX * w), y: ceil(part.maxY * h), width: 0, height: 0))
+            .intersection(CGRect(x: 0, y: 0, width: w, height: h))
+        guard !box.isEmpty else { return (source, whole) }
+        let key = Key(source: ObjectIdentifier(source), box: [Int(box.minX), Int(box.minY), Int(box.width), Int(box.height)])
+        let ladder: Ladder
+        if let hit = ladders[key], hit.source === source {
+            ladder = hit
+        } else {
+            // A photo that was let go of takes its copies with it.
+            ladders = ladders.filter { $0.value.source != nil }
+            let all = box.size == CGSize(width: w, height: h)
+            let cut = all ? source : cg.cropping(to: box).map { UIImage(cgImage: $0, scale: source.scale, orientation: source.imageOrientation) } ?? source
+            ladder = Ladder(source: source, cut: cut, part: all || cut === source ? whole : CGRect(x: box.minX / w, y: box.minY / h, width: box.width / w, height: box.height / h))
+            ladders[key] = ladder
+        }
+        let fill = min(width / w, height / h)
+        guard fill < 1 else { return (ladder.cut, ladder.part) }
+        let level = Int(ceil(log(1 / fill) / log(Self.step) - 1e-9))
+        if let hit = ladder.sizes[level] { return (hit, ladder.part) }
+        if !ladder.making.contains(level), let cut = ladder.cut.cgImage {
+            // Made off the main thread; until it is ready the next larger copy is drawn (or the
+            // photo itself), which the renderer resamples as before.
+            ladder.making.insert(level)
+            let scale = source.scale
+            let orientation = source.imageOrientation
+            Self.queue.async {
+                let made = Self.shrink(cut, by: pow(Self.step, -Double(level))).map { UIImage(cgImage: $0, scale: scale, orientation: orientation) }
+                DispatchQueue.main.async {
+                    ladder.making.remove(level)
+                    if let made { ladder.sizes[level] = made }
+                }
+            }
+        }
+        let larger = ladder.sizes.keys.filter { $0 < level }.max()
+        return (larger.flatMap { ladder.sizes[$0] } ?? ladder.cut, ladder.part)
+    }
+
+    private static func shrink(_ image: CGImage, by factor: Double) -> CGImage? {
+        let w = max(1, Int(Double(image.width) * factor))
+        let h = max(1, Int(Double(image.height) * factor))
+        let space = image.colorSpace ?? CGColorSpaceCreateDeviceRGB()
+        let info = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        guard let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: info) else { return nil }
+        context.interpolationQuality = .high
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        return context.makeImage()
+    }
+}
+
+/// The labels drawn as pictures. A Canvas sets every string it draws again on every frame (the
+/// calendar alone has over forty), glyphs were drawn again at every new size while a card scaled,
+/// and while accessibility is on (it is whenever the simulator is driven or recorded by a tool) each
+/// string is also registered as an accessibility label at a cost that grows with the number drawn.
+/// Each label is set once, by SwiftUI as before, at the pixel density it is drawn at: one drawn
+/// larger or smaller uses the next density down of a ladder 1/16 octave apart, so it is never
+/// enlarged by more than 4.4 %.
+final class WorkoutStackListInk {
+    struct Label {
+        let image: UIImage
+        let size: CGSize
+    }
+
+    private struct Key: Hashable {
+        let string: String
+        let font: String
+        let size: CGFloat
+        let color: Color
+        let tracking: CGFloat
+        let scale: Double
+        let zoom: Int
+    }
+
+    private var labels: [Key: Label] = [:]
+
+    /// `string` set for drawing at `scale` pixels per point, enlarged `zoom` times.
+    func label(_ string: String, font: String, size: CGFloat, color: Color, tracking: CGFloat, scale: Double, zoom: Double, in context: GraphicsContext) -> Label {
+        let step = Int(floor(log2(max(zoom, 0.01)) * 16 + 1e-6))
+        let key = Key(string: string, font: font, size: size, color: color, tracking: tracking, scale: scale, zoom: step)
+        if let hit = labels[key] { return hit }
+        let text = Text(string)
+            .font(WorkoutStackListAssets.font(font, size: size))
+            .tracking(tracking)
+            .foregroundStyle(color)
+        let bounds = context.resolve(text).measure(in: CGSize(width: 10_000, height: 10_000))
+        let image = MainActor.assumeIsolated { () -> UIImage in
+            let renderer = ImageRenderer(content: text.frame(width: bounds.width, height: bounds.height, alignment: .topLeading))
+            renderer.scale = scale * pow(2, Double(step) / 16)
+            renderer.isOpaque = false
+            return renderer.uiImage ?? UIImage()
+        }
+        let label = Label(image: image, size: bounds)
+        labels[key] = label
+        return label
     }
 }

@@ -15,6 +15,7 @@ struct WorkoutStackListRenderer: View, Animatable {
     let pressedCategory: Int?
     var cardPress: Double
     var backPress: Double
+    @Environment(\.displayScale) private var displayScale
 
     var animatableData: AnimatablePair<WorkoutStackListModel.Scene, AnimatablePair<Double, Double>> {
         get { AnimatablePair(scene, AnimatablePair(cardPress, backPress)) }
@@ -81,19 +82,23 @@ struct WorkoutStackListRenderer: View, Animatable {
             width: photoWidth,
             height: photoHeight
         )
-        card.draw(Image(uiImage: WorkoutStackListAssets.image(category.image)), in: photoRect)
+        // Only the part of the photo inside the card is kept, which is the same part at every size.
+        drawPhoto(WorkoutStackListAssets.image(category.image), in: photoRect, showing: rect, context: &card)
         if pose.fog > 0 {
             card.fill(Path(rect), with: .color(Color.black.opacity(pose.fog)))
         }
 
         let titleSize = model.Deck.titleSize * effectiveScale * pose.titleScale
-        let title = Text(category.name)
-            .font(WorkoutStackListAssets.font(WorkoutStackListAssets.futuraBold, size: titleSize))
-            .foregroundStyle(model.Palette.white)
-        card.draw(
-            title,
+        // The title is set once at its full size and drawn smaller, instead of at a new size each frame.
+        drawLabel(
+            category.name,
+            font: WorkoutStackListAssets.futuraBold,
+            size: model.Deck.titleSize,
+            color: model.Palette.white,
             at: CGPoint(x: rect.midX, y: pose.top + pose.title * pressedScale - model.Deck.titleAscent * titleSize),
-            anchor: .top
+            anchor: .top,
+            magnify: titleSize / model.Deck.titleSize,
+            in: &card
         )
     }
 
@@ -182,13 +187,19 @@ struct WorkoutStackListRenderer: View, Animatable {
         let y = model.Detail.titleInkTop - model.Deck.titleAscent * model.Detail.titleSize
             + model.mix(source.top + 84.3 - model.Detail.titleInkTop, 0, open)
             - model.Detail.heroScrollAway * CGFloat(scene.scroll)
-        let text = Text(name)
-            .font(WorkoutStackListAssets.font(WorkoutStackListAssets.futuraBold, size: model.Detail.titleSize * scale))
-            .tracking(model.Detail.titleTracking * scale)
-            .foregroundStyle(model.Palette.white)
         var title = context
         title.opacity = reduceMotion ? scene.open : 1
-        title.draw(text, at: CGPoint(x: x, y: y), anchor: .topLeading)
+        drawLabel(
+            name,
+            font: WorkoutStackListAssets.futuraBold,
+            size: model.Detail.titleSize,
+            color: model.Palette.white,
+            tracking: model.Detail.titleTracking,
+            at: CGPoint(x: x, y: y),
+            anchor: .topLeading,
+            magnify: scale,
+            in: &title
+        )
     }
 
     private func drawCalendar(in context: inout GraphicsContext) {
@@ -327,9 +338,11 @@ struct WorkoutStackListRenderer: View, Animatable {
         }
         if let imageName = card.image {
             let size = height + 10
-            cardContext.draw(
-                Image(uiImage: WorkoutStackListAssets.image(imageName)),
-                in: CGRect(x: model.Detail.cardWidth + 6 - size, y: -10, width: size, height: size)
+            drawPhoto(
+                WorkoutStackListAssets.image(imageName),
+                in: CGRect(x: model.Detail.cardWidth + 6 - size, y: -10, width: size, height: size),
+                showing: rect,
+                context: &cardContext
             )
         }
 
@@ -495,7 +508,35 @@ struct WorkoutStackListRenderer: View, Animatable {
         let target = CGRect(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2, width: size.width, height: size.height)
         var clipped = context
         clipped.clip(to: Path(rect))
-        clipped.draw(Image(uiImage: image), in: target)
+        // The cover's frame changes shape while it opens, so the whole photo is kept.
+        drawPhoto(image, in: target, showing: target, context: &clipped)
+    }
+
+    /// Draws `image` filling `target`, of which only `visible` shows. The renderer is handed the
+    /// visible part of the image, at the size it takes on screen (see `WorkoutStackListCopies`).
+    private func drawPhoto(_ image: UIImage, in target: CGRect, showing visible: CGRect, context: inout GraphicsContext) {
+        guard target.width > 0, target.height > 0 else { return }
+        let shown = target.intersection(visible)
+        guard !shown.isNull, shown.width > 0, shown.height > 0 else { return }
+        let part = CGRect(
+            x: (shown.minX - target.minX) / target.width,
+            y: (shown.minY - target.minY) / target.height,
+            width: shown.width / target.width,
+            height: shown.height / target.height
+        )
+        let t = context.transform
+        let copy = WorkoutStackListAssets.copies.image(
+            image,
+            part: part,
+            width: target.width * hypot(t.a, t.b) * displayScale,
+            height: target.height * hypot(t.c, t.d) * displayScale
+        )
+        context.draw(Image(uiImage: copy.image), in: CGRect(
+            x: target.minX + copy.part.minX * target.width,
+            y: target.minY + copy.part.minY * target.height,
+            width: copy.part.width * target.width,
+            height: copy.part.height * target.height
+        ))
     }
 
     private func drawMultiline(
@@ -524,10 +565,6 @@ struct WorkoutStackListRenderer: View, Animatable {
         tracking: CGFloat = 0,
         in context: inout GraphicsContext
     ) {
-        let text = Text(value)
-            .font(WorkoutStackListAssets.font(font, size: size))
-            .tracking(tracking)
-            .foregroundStyle(color)
         let x: CGFloat
         let anchor: UnitPoint
         switch alignment {
@@ -541,7 +578,31 @@ struct WorkoutStackListRenderer: View, Animatable {
             x = point.x
             anchor = .topLeading
         }
-        context.draw(text, at: CGPoint(x: x, y: point.y), anchor: anchor)
+        drawLabel(value, font: font, size: size, color: color, tracking: tracking, at: CGPoint(x: x, y: point.y), anchor: anchor, in: &context)
+    }
+
+    /// Text set at `size` and drawn `magnify` times as large, its `anchor` at `point`, from a picture
+    /// set once (see `WorkoutStackListInk`).
+    private func drawLabel(
+        _ value: String,
+        font: String,
+        size: CGFloat,
+        color: Color,
+        tracking: CGFloat = 0,
+        at point: CGPoint,
+        anchor: UnitPoint,
+        magnify: CGFloat = 1,
+        in context: inout GraphicsContext
+    ) {
+        guard magnify > 0 else { return }
+        let t = context.transform
+        let label = WorkoutStackListAssets.labels.label(
+            value, font: font, size: size, color: color, tracking: tracking,
+            scale: displayScale, zoom: hypot(t.a, t.b) * magnify, in: context
+        )
+        let w = label.size.width * magnify
+        let h = label.size.height * magnify
+        context.draw(Image(uiImage: label.image), in: CGRect(x: point.x - w * anchor.x, y: point.y - h * anchor.y, width: w, height: h))
     }
 
     private func measuredWidth(_ value: String, font: String, size: CGFloat, tracking: CGFloat = 0) -> CGFloat {
