@@ -11,7 +11,7 @@ struct DemoScreen: View {
         block.demo()
             .environment(\.galleryBlockDismiss, onBack)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(GalleryColors.background.ignoresSafeArea())
+            .background(GalleryColors.stage.ignoresSafeArea())
             // The back swipe is a UIKit pan on the window that never cancels touches, not a SwiftUI
             // DragGesture over the block: once a SwiftUI drag began (24 pt into any drag), UIKit
             // cancelled the touches of every block that reads them itself (touchesBegan/Moved), so
