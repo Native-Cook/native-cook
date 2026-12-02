@@ -1,0 +1,6 @@
+# The analyzer's default rules, as in the Pro gallery. Build products are not source.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**

@@ -1,0 +1,954 @@
+name: native_cook_free_flutter
+description: Native Cook Flutter block gallery.
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.12.0
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  shaders:
+    - lib/blocks/cards/aura_wallet_widget/aura_page.frag
+    - lib/blocks/cards/aura_wallet_widget/aura_shell.frag
+    - lib/blocks/cards/card_vacuum_seal/card_vacuum_seal.frag
+    - lib/blocks/cards/elastic_food_cards/surface.frag
+    - lib/blocks/cards/filament_bulb_dimmer/light.frag
+    - lib/blocks/cards/filament_bulb_dimmer/scene.frag
+    - lib/blocks/cards/film_negative_card/strip.frag
+    - lib/blocks/cards/frost_card_controls/frost.frag
+    - lib/blocks/cards/glass_orb_shelf/glass_orb_shelf.frag
+    - lib/blocks/cards/glass_pay_morph/glass_pay_morph.frag
+    - lib/blocks/cards/glass_piggy_savings/glass_piggy_savings.frag
+    - lib/blocks/cards/gold_emblem_membership/gold_emblem_membership.frag
+    - lib/blocks/cards/habitat_specimen_carousel/habitat_affection.frag
+    - lib/blocks/cards/habitat_specimen_carousel/habitat_creature.frag
+    - lib/blocks/cards/habitat_specimen_carousel/habitat_environment.frag
+    - lib/blocks/cards/habitat_specimen_carousel/habitat_mote.frag
+    - lib/blocks/cards/habitat_specimen_carousel/habitat_signature.frag
+    - lib/blocks/cards/holo_cash_card/holo_foil.frag
+    - lib/blocks/cards/holo_cash_card/holo_lines.frag
+    - lib/blocks/cards/holo_cash_card/holo_rim.frag
+    - lib/blocks/cards/lenticular_edition_pass/lenticular_edition_pass.frag
+    - lib/blocks/cards/postcard_stamp_cancel/ink.frag
+    - lib/blocks/cards/prismatic_game_profile/prismatic_badge.frag
+    - lib/blocks/cards/prismatic_game_profile/prismatic_card.frag
+    - lib/blocks/cards/prismatic_game_profile/prismatic_caustic.frag
+    - lib/blocks/cards/reeded_glass_reveal/reeded_capsule.frag
+    - lib/blocks/cards/reeded_glass_reveal/reeded_glass.frag
+    - lib/blocks/cards/referral_reward_card/glass.frag
+    - lib/blocks/cards/tap_ride_pass/paper.frag
+    - lib/blocks/cards/zodiac_jelly_dish/slab.frag
+    - lib/blocks/dashboards/paddock_widget_bento/paddock_goo.frag
+    - lib/blocks/details/city_event_hero/city_event_hero_mist.frag
+    - lib/blocks/details/city_event_hero/city_event_hero_scene.frag
+    - lib/blocks/details/eyewear_lens_tint/lens.frag
+    - lib/blocks/details/mesh_gradient_weather/mesh_gradient_weather.frag
+    - lib/blocks/details/perfume_ink_bloom/perfume_ink_bloom.frag
+    - lib/blocks/details/sapphire_watch_crown/watch.frag
+    - lib/blocks/details/smoked_cloche_reveal/cloche.frag
+    - lib/blocks/details/storm_cloud_weather/scene.frag
+    - lib/blocks/inputs/chalkboard_search/chalk.frag
+    - lib/blocks/inputs/chalkboard_search/slate.frag
+    - lib/blocks/inputs/clay_prompt/clay.frag
+    - lib/blocks/inputs/elastic_string_quiz/field.frag
+    - lib/blocks/inputs/etch_sketch_signature/line.frag
+    - lib/blocks/inputs/etch_sketch_signature/screen.frag
+    - lib/blocks/inputs/liquid_search_morph/goo.frag
+    - lib/blocks/inputs/oracle_glass_grid/lava.frag
+    - lib/blocks/inputs/particle_ribbon_voice/ribbon.frag
+    - lib/blocks/inputs/scrub_number_field/grade.frag
+    - lib/blocks/pickers/app_icon_atelier/glass.frag
+    - lib/blocks/pickers/choose_your_ball/studio_shell.frag
+    - lib/blocks/pickers/glow_dial_reminder/field.frag
+    - lib/blocks/pickers/icon_era_scrubber/icon.frag
+    - lib/blocks/pickers/neon_contour_mood/field.frag
+    - lib/blocks/pickers/neon_contour_mood/thumb.frag
+    - lib/blocks/pickers/sky_time_scrub/sky_time_scrub.frag
+    - lib/blocks/pickers/stamp_diary_calendar/stamp_diary_calendar.frag
+    - lib/blocks/pickers/stamp_diary_calendar/stamp_diary_calendar_shadow.frag
+    - lib/blocks/pickers/tiny_world_picker/world.frag
+    - lib/blocks/pickers/velvet_nap_studio/nap.frag
+    - lib/blocks/pickers/wind_chime_tones/room.frag
+    - lib/blocks/playground/bubble_wrap_pop/backdrop.frag
+    - lib/blocks/playground/bubble_wrap_pop/crinkle.frag
+    - lib/blocks/playground/clay_press_blob/clay_grain.frag
+    - lib/blocks/playground/domino_chain/felt.frag
+    - lib/blocks/playground/ferrofluid_blob/ferrofluid_blob.frag
+    - lib/blocks/playground/kaleidoscope_twist/kaleidoscope_view.frag
+    - lib/blocks/playground/neon_sign_flicker/neon_sign_wall.frag
+    - lib/blocks/playground/spinning_top_toy/spinning_top_toy.frag
+    - lib/blocks/playground/spirograph_draw/paper.frag
+    - lib/blocks/playground/tangram_snap/lacquer.frag
+    - lib/blocks/playground/truchet_wave_tiles/grain.frag
+    - lib/blocks/playground/zen_sand_garden/zen_sand_light.frag
+    - lib/blocks/progress/agent_status_pill/pill.frag
+    - lib/blocks/rewards/coin_pile_collect/exchange.frag
+    - lib/blocks/rewards/coin_pile_collect/page.frag
+    - lib/blocks/rewards/coin_pile_collect/pile.frag
+    - lib/blocks/rewards/frost_heart_rewards/caustic.frag
+    - lib/blocks/rewards/frost_heart_rewards/gem.frag
+    - lib/blocks/rewards/season_tier_medals/medal.frag
+    - lib/blocks/rewards/trophy_fan_case/background.frag
+    - lib/blocks/rewards/trophy_savings_milestone/shimmer.frag
+    - lib/blocks/sliders/beam_shape_torch/beam.frag
+    - lib/blocks/sliders/beam_shape_torch/grain.frag
+    - lib/blocks/sliders/honey_drizzle_stepper/honey.frag
+    - lib/blocks/sliders/lens_volume_slider/lens_volume_slider.frag
+    - lib/blocks/sliders/wave_field_pad/page.frag
+    - lib/blocks/sliders/wave_field_pad/surface.frag
+    - lib/blocks/splash/liquid_folder_year/liquid_folder_year.frag
+    - lib/blocks/splash/paint_pour_splash/paint_pour_splash.frag
+    - lib/blocks/splash/token_fusion_splash/token_fusion_splash.frag
+    - lib/blocks/text/floating_letters_stir/water.frag
+    - lib/blocks/text/liquid_fill_word/fill.frag
+    - lib/blocks/text/shred_blur_number/grain.frag
+    - lib/blocks/text/shred_blur_number/shred.frag
+    - lib/blocks/text/swipe_flip_word/swipe_flip_word.frag
+  assets:
+    - lib/blocks/cards/aura_wallet_widget/assets/
+    - lib/blocks/cards/bento_expand_grid/assets/
+    - lib/blocks/cards/blacklight_flight_passport/assets/
+    - lib/blocks/cards/card_vacuum_seal/assets/
+    - lib/blocks/cards/cutout_window_card/assets/
+    - lib/blocks/cards/destination_swipe_stack/assets/
+    - lib/blocks/cards/elastic_food_cards/assets/
+    - lib/blocks/cards/escape_poster_cards/assets/
+    - lib/blocks/cards/expanding_trip_card/assets/
+    - lib/blocks/cards/fanned_guide_cards/assets/
+    - lib/blocks/cards/filament_bulb_dimmer/assets/
+    - lib/blocks/cards/film_negative_card/assets/
+    - lib/blocks/cards/flight_status_card/assets/
+    - lib/blocks/cards/frost_card_controls/assets/
+    - lib/blocks/cards/frosted_destination_carousel/assets/
+    - lib/blocks/cards/fruit_smoothie_carousel/assets/
+    - lib/blocks/cards/glass_orb_shelf/assets/
+    - lib/blocks/cards/glass_pay_morph/assets/
+    - lib/blocks/cards/glass_piggy_savings/assets/
+    - lib/blocks/cards/glass_playlist_folder/assets/
+    - lib/blocks/cards/gold_emblem_membership/assets/
+    - lib/blocks/cards/grass_timer_carousel/assets/
+    - lib/blocks/cards/habitat_specimen_carousel/assets/
+    - lib/blocks/cards/holo_cash_card/assets/
+    - lib/blocks/cards/kite_wind_card/assets/
+    - lib/blocks/cards/liquid_charge_capsule/assets/
+    - lib/blocks/cards/mood_card_shuffle/assets/
+    - lib/blocks/cards/perspective_rolodex/assets/
+    - lib/blocks/cards/pet_rock_carousel/assets/
+    - lib/blocks/cards/pop_up_quest_card/assets/
+    - lib/blocks/cards/postcard_stamp_cancel/assets/
+    - lib/blocks/cards/prismatic_game_profile/assets/
+    - lib/blocks/cards/reeded_glass_reveal/assets/
+    - lib/blocks/cards/referral_reward_card/assets/
+    - lib/blocks/cards/resort_weather_card/assets/
+    - lib/blocks/cards/rising_tour_stack/assets/
+    - lib/blocks/cards/stay_booking_card/assets/
+    - lib/blocks/cards/tap_ride_pass/assets/
+    - lib/blocks/cards/trail_photo_fan_card/assets/
+    - lib/blocks/cards/trail_route_card/assets/
+    - lib/blocks/cards/travel_pass_stack/assets/
+    - lib/blocks/cards/travel_stat_story_card/assets/
+    - lib/blocks/cards/trip_album_folder/assets/
+    - lib/blocks/cards/typed_destination_card/assets/
+    - lib/blocks/cards/violet_rocker_card/assets/
+    - lib/blocks/cards/zodiac_jelly_dish/assets/
+    - lib/blocks/carousels/pickle_flavour_wipe/assets/
+    - lib/blocks/dashboards/folio_feature_library/assets/
+    - lib/blocks/dashboards/paddock_widget_bento/assets/
+    - lib/blocks/dashboards/tumble_card_routine/assets/
+    - lib/blocks/details/city_event_hero/assets/
+    - lib/blocks/details/dollhouse_floors/assets/
+    - lib/blocks/details/eyewear_lens_tint/assets/
+    - lib/blocks/details/glass_dome_showroom/assets/
+    - lib/blocks/details/iced_drink_switcher/assets/
+    - lib/blocks/details/nut_milk_flavours/assets/
+    - lib/blocks/details/parcel_locker_pickup/assets/
+    - lib/blocks/details/perfume_ink_bloom/assets/
+    - lib/blocks/details/pineapple_lift_product/assets/
+    - lib/blocks/details/sapphire_watch_crown/assets/
+    - lib/blocks/details/smoked_cloche_reveal/assets/
+    - lib/blocks/details/sneaker_parallax_shop/assets/
+    - lib/blocks/details/snow_cloud_forecast/assets/
+    - lib/blocks/details/storm_cloud_weather/assets/
+    - lib/blocks/forms/market_bag_checkout/assets/
+    - lib/blocks/inputs/clay_prompt/assets/
+    - lib/blocks/inputs/elastic_string_quiz/assets/
+    - lib/blocks/inputs/image_prompt_card/assets/
+    - lib/blocks/inputs/liquid_search_morph/assets/
+    - lib/blocks/inputs/mood_mask_voice/assets/
+    - lib/blocks/inputs/orbit_prompt_pill/assets/
+    - lib/blocks/inputs/paper_plane_send/assets/
+    - lib/blocks/inputs/particle_ribbon_voice/assets/
+    - lib/blocks/inputs/paste_places_import/assets/
+    - lib/blocks/inputs/scrub_number_field/assets/
+    - lib/blocks/maps/friend_radar_map/assets/
+    - lib/blocks/maps/quest_map_unroll/assets/
+    - lib/blocks/maps/route_progress_card/assets/
+    - lib/blocks/pickers/app_icon_atelier/assets/
+    - lib/blocks/pickers/cashback_pick_five/assets/
+    - lib/blocks/pickers/desk_fan_speed/assets/
+    - lib/blocks/pickers/donut_flavour_picker/assets/
+    - lib/blocks/pickers/glow_dial_reminder/assets/
+    - lib/blocks/pickers/icon_era_scrubber/assets/
+    - lib/blocks/pickers/island_sleep_dial/assets/
+    - lib/blocks/pickers/monster_age_picker/assets/
+    - lib/blocks/pickers/morph_bubble_column/assets/
+    - lib/blocks/pickers/neon_contour_mood/assets/
+    - lib/blocks/pickers/owl_alarm_ruler/assets/
+    - lib/blocks/pickers/sky_time_scrub/assets/
+    - lib/blocks/pickers/spin_morph_icons/assets/
+    - lib/blocks/pickers/stamp_diary_calendar/assets/
+    - lib/blocks/pickers/tiny_world_picker/assets/
+    - lib/blocks/pickers/twin_ring_time_picker/assets/
+    - lib/blocks/pickers/velvet_nap_studio/assets/
+    - lib/blocks/pickers/wind_chime_tones/assets/
+    - lib/blocks/playground/canopy_beat_hop/assets/
+    - lib/blocks/playground/noodle_net_orbit/assets/
+    - lib/blocks/playground/pull_cord_light/assets/
+    - lib/blocks/playground/spinning_top_toy/assets/
+    - lib/blocks/rewards/auric_redeem_points/assets/
+    - lib/blocks/rewards/cashback_cloud_card/assets/
+    - lib/blocks/rewards/coin_pile_collect/assets/
+    - lib/blocks/rewards/frost_heart_rewards/assets/
+    - lib/blocks/rewards/lunar_walking_points/assets/
+    - lib/blocks/rewards/pixel_trophy_unlock/assets/
+    - lib/blocks/rewards/season_tier_medals/assets/
+    - lib/blocks/rewards/trophy_fan_case/assets/
+    - lib/blocks/rewards/trophy_savings_milestone/assets/
+    - lib/blocks/sheets/sun_uv_buddy/assets/
+    - lib/blocks/sliders/beam_shape_torch/assets/
+    - lib/blocks/sliders/clean_air_dial/assets/
+    - lib/blocks/sliders/honey_drizzle_stepper/assets/
+    - lib/blocks/sliders/lens_volume_slider/assets/
+    - lib/blocks/sliders/mixing_desk_fader/assets/
+    - lib/blocks/sliders/wave_field_pad/assets/
+    - lib/blocks/splash/cheese_drip_burger/assets/
+    - lib/blocks/splash/cosmic_drift_splash/assets/
+    - lib/blocks/splash/daylight_icon_reveal/assets/
+    - lib/blocks/splash/farli_dot_splash/assets/
+    - lib/blocks/splash/foil_monogram_splash/assets/
+    - lib/blocks/splash/kinetic_type_splash/assets/
+    - lib/blocks/splash/paint_pour_splash/assets/
+    - lib/blocks/splash/pill_rise_splash/assets/
+    - lib/blocks/splash/sketch_coffee_splash/assets/
+    - lib/blocks/splash/spin_to_logo_splash/assets/
+    - lib/blocks/splash/token_fusion_splash/assets/
+    - lib/blocks/states/back_online_plug/assets/
+    - lib/blocks/text/blur_edge_type_in/assets/
+    - lib/blocks/text/dot_cloud_digits/assets/
+    - lib/blocks/text/falling_word_stickers/assets/
+    - lib/blocks/text/gleam_line_intro/assets/
+    - lib/blocks/text/inline_pill_reveal/assets/
+    - lib/blocks/text/karaoke_lyrics_highlight/assets/
+    - lib/blocks/text/kinetic_stats_story/assets/
+    - lib/blocks/text/liquid_fill_word/assets/
+    - lib/blocks/text/morphing_title_menu/assets/
+    - lib/blocks/text/neon_signature_write/assets/
+    - lib/blocks/text/poster_morph_carousel/assets/
+    - lib/blocks/text/revolving_text_ring/assets/
+    - lib/blocks/text/rgb_glitch_headline/assets/
+    - lib/blocks/text/rolling_countdown_digits/assets/
+    - lib/blocks/text/rope_text_trail/assets/
+    - lib/blocks/text/scramble_decode_headline/assets/
+    - lib/blocks/text/shred_blur_number/assets/
+    - lib/blocks/text/split_flap_board/assets/
+    - lib/blocks/text/swipe_flip_word/assets/
+    - lib/blocks/text/text_effect_keys/assets/
+    - lib/blocks/text/thinking_word_shimmer/assets/
+    - lib/blocks/text/weight_wave_wall/assets/
+    - lib/blocks/text/year_photo_counter/assets/
+  fonts:
+    - family: DollhouseFloorsInterBold
+      fonts:
+        - asset: lib/blocks/details/dollhouse_floors/assets/Inter-Bold.ttf
+    - family: DollhouseFloorsInterRegular
+      fonts:
+        - asset: lib/blocks/details/dollhouse_floors/assets/Inter-Regular.ttf
+    - family: DollhouseFloorsInterSemiBold
+      fonts:
+        - asset: lib/blocks/details/dollhouse_floors/assets/Inter-SemiBold.ttf
+    - family: DollhouseFloorsIonicons
+      fonts:
+        - asset: lib/blocks/details/dollhouse_floors/assets/Ionicons.ttf
+    - family: DonutFlavourPickerInstrumentSerifItalic
+      fonts:
+        - asset: lib/blocks/pickers/donut_flavour_picker/assets/InstrumentSerif-Italic.ttf
+    - family: DonutFlavourPickerInstrumentSerifRegular
+      fonts:
+        - asset: lib/blocks/pickers/donut_flavour_picker/assets/InstrumentSerif-Regular.ttf
+    - family: CardVacuumSealHankenGroteskMedium
+      fonts:
+        - asset: lib/blocks/cards/card_vacuum_seal/assets/HankenGrotesk-Medium.ttf
+    - family: CardVacuumSealHankenGroteskSemiBold
+      fonts:
+        - asset: lib/blocks/cards/card_vacuum_seal/assets/HankenGrotesk-SemiBold.ttf
+    - family: CashbackCloudCardInterBold
+      fonts:
+        - asset: lib/blocks/rewards/cashback_cloud_card/assets/Inter-Bold.ttf
+    - family: CashbackCloudCardInterRegular
+      fonts:
+        - asset: lib/blocks/rewards/cashback_cloud_card/assets/Inter-Regular.ttf
+    - family: CashbackCloudCardInterSemiBold
+      fonts:
+        - asset: lib/blocks/rewards/cashback_cloud_card/assets/Inter-SemiBold.ttf
+    - family: CashbackCloudCardIonicons
+      fonts:
+        - asset: lib/blocks/rewards/cashback_cloud_card/assets/Ionicons.ttf
+    - family: CoinPileCollectOnestExtraBold
+      fonts:
+        - asset: lib/blocks/rewards/coin_pile_collect/assets/Onest-ExtraBold.ttf
+    - family: CoinPileCollectOnestSemiBold
+      fonts:
+        - asset: lib/blocks/rewards/coin_pile_collect/assets/Onest-SemiBold.ttf
+    - family: BlacklightFlightPassportInterBold
+      fonts:
+        - asset: lib/blocks/cards/blacklight_flight_passport/assets/Inter-Bold.ttf
+    - family: BlacklightFlightPassportInterMedium
+      fonts:
+        - asset: lib/blocks/cards/blacklight_flight_passport/assets/Inter-Medium.ttf
+    - family: BlacklightFlightPassportInterRegular
+      fonts:
+        - asset: lib/blocks/cards/blacklight_flight_passport/assets/Inter-Regular.ttf
+    - family: BlacklightFlightPassportInterSemiBold
+      fonts:
+        - asset: lib/blocks/cards/blacklight_flight_passport/assets/Inter-SemiBold.ttf
+    - family: BlacklightFlightPassportJetBrainsMonoRegular
+      fonts:
+        - asset: lib/blocks/cards/blacklight_flight_passport/assets/JetBrainsMono-Regular.ttf
+    - family: CityEventHeroArchivoWordmark
+      fonts:
+        - asset: lib/blocks/details/city_event_hero/assets/ArchivoWordmark.ttf
+    - family: CityEventHeroBricolageHeadline
+      fonts:
+        - asset: lib/blocks/details/city_event_hero/assets/BricolageHeadline.ttf
+    - family: NutMilkFlavoursInstrumentSerifRegular
+      fonts:
+        - asset: lib/blocks/details/nut_milk_flavours/assets/InstrumentSerif-Regular.ttf
+    - family: ParcelLockerPickupArchivoExtraBold
+      fonts:
+        - asset: lib/blocks/details/parcel_locker_pickup/assets/Archivo-ExtraBold.ttf
+    - family: ParcelLockerPickupArchivoMedium
+      fonts:
+        - asset: lib/blocks/details/parcel_locker_pickup/assets/Archivo-Medium.ttf
+    - family: ParcelLockerPickupArchivoSemiBold
+      fonts:
+        - asset: lib/blocks/details/parcel_locker_pickup/assets/Archivo-SemiBold.ttf
+    - family: ParcelLockerPickupJetBrainsMonoMedium
+      fonts:
+        - asset: lib/blocks/details/parcel_locker_pickup/assets/JetBrainsMono-Medium.ttf
+    - family: EscapePosterCardsArchivoExpandedBlack
+      fonts:
+        - asset: lib/blocks/cards/escape_poster_cards/assets/ArchivoExpanded-Black.ttf
+    - family: EyewearLensTintPTSansBold
+      fonts:
+        - asset: lib/blocks/details/eyewear_lens_tint/assets/PTSans-Bold.ttf
+    - family: EyewearLensTintPTSansRegular
+      fonts:
+        - asset: lib/blocks/details/eyewear_lens_tint/assets/PTSans-Regular.ttf
+    - family: HoloCashCardAntonRegular
+      fonts:
+        - asset: lib/blocks/cards/holo_cash_card/assets/Anton-Regular.ttf
+    - family: HoloCashCardInterBold
+      fonts:
+        - asset: lib/blocks/cards/holo_cash_card/assets/Inter-Bold.ttf
+    - family: HoloCashCardInterMedium
+      fonts:
+        - asset: lib/blocks/cards/holo_cash_card/assets/Inter-Medium.ttf
+    - family: IcedDrinkSwitcherArchivoSemiBold
+      fonts:
+        - asset: lib/blocks/details/iced_drink_switcher/assets/Archivo-SemiBold.ttf
+    - family: IcedDrinkSwitcherArchivoExpandedBlack
+      fonts:
+        - asset: lib/blocks/details/iced_drink_switcher/assets/ArchivoExpanded-Black.ttf
+    - family: KiteWindCardInterMedium
+      fonts:
+        - asset: lib/blocks/cards/kite_wind_card/assets/Inter-Medium.ttf
+    - family: KiteWindCardInterSemiBold
+      fonts:
+        - asset: lib/blocks/cards/kite_wind_card/assets/Inter-SemiBold.ttf
+    - family: KiteWindCardInterDisplayBold
+      fonts:
+        - asset: lib/blocks/cards/kite_wind_card/assets/InterDisplay-Bold.ttf
+    - family: PerfumeInkBloomNunitoBold
+      fonts:
+        - asset: lib/blocks/details/perfume_ink_bloom/assets/Nunito-Bold.ttf
+    - family: PerfumeInkBloomNunitoRegular
+      fonts:
+        - asset: lib/blocks/details/perfume_ink_bloom/assets/Nunito-Regular.ttf
+    - family: PerfumeInkBloomNunitoSemiBold
+      fonts:
+        - asset: lib/blocks/details/perfume_ink_bloom/assets/Nunito-SemiBold.ttf
+    - family: PixelTrophyUnlockInterMedium
+      fonts:
+        - asset: lib/blocks/rewards/pixel_trophy_unlock/assets/Inter-Medium.ttf
+    - family: PixelTrophyUnlockInterSemiBold
+      fonts:
+        - asset: lib/blocks/rewards/pixel_trophy_unlock/assets/Inter-SemiBold.ttf
+    - family: PixelTrophyUnlockLilitaOneRegular
+      fonts:
+        - asset: lib/blocks/rewards/pixel_trophy_unlock/assets/LilitaOne-Regular.ttf
+    - family: PopUpQuestCardIonicons
+      fonts:
+        - asset: lib/blocks/cards/pop_up_quest_card/assets/Ionicons.ttf
+    - family: PopUpQuestCardNunitoBlack
+      fonts:
+        - asset: lib/blocks/cards/pop_up_quest_card/assets/Nunito-Black.ttf
+    - family: PopUpQuestCardNunitoExtraBold
+      fonts:
+        - asset: lib/blocks/cards/pop_up_quest_card/assets/Nunito-ExtraBold.ttf
+    - family: GlassOrbShelfInterBold
+      fonts:
+        - asset: lib/blocks/cards/glass_orb_shelf/assets/Inter-Bold.ttf
+    - family: GlassOrbShelfInterRegular
+      fonts:
+        - asset: lib/blocks/cards/glass_orb_shelf/assets/Inter-Regular.ttf
+    - family: GlassOrbShelfInterSemiBold
+      fonts:
+        - asset: lib/blocks/cards/glass_orb_shelf/assets/Inter-SemiBold.ttf
+    - family: GlassPiggySavingsNunitoBlack
+      fonts:
+        - asset: lib/blocks/cards/glass_piggy_savings/assets/Nunito-Black.ttf
+    - family: GoldEmblemMembershipOutfitBold
+      fonts:
+        - asset: lib/blocks/cards/gold_emblem_membership/assets/Outfit-Bold.ttf
+    - family: GoldEmblemMembershipOutfitMedium
+      fonts:
+        - asset: lib/blocks/cards/gold_emblem_membership/assets/Outfit-Medium.ttf
+    - family: GoldEmblemMembershipOutfitRegular
+      fonts:
+        - asset: lib/blocks/cards/gold_emblem_membership/assets/Outfit-Regular.ttf
+    - family: GoldEmblemMembershipOutfitSemiBold
+      fonts:
+        - asset: lib/blocks/cards/gold_emblem_membership/assets/Outfit-SemiBold.ttf
+    - family: FrostHeartRewardsInterBold
+      fonts:
+        - asset: lib/blocks/rewards/frost_heart_rewards/assets/Inter-Bold.ttf
+    - family: FrostHeartRewardsInterMedium
+      fonts:
+        - asset: lib/blocks/rewards/frost_heart_rewards/assets/Inter-Medium.ttf
+    - family: FrostHeartRewardsInterRegular
+      fonts:
+        - asset: lib/blocks/rewards/frost_heart_rewards/assets/Inter-Regular.ttf
+    - family: FrostHeartRewardsInterSemiBold
+      fonts:
+        - asset: lib/blocks/rewards/frost_heart_rewards/assets/Inter-SemiBold.ttf
+    - family: FriendRadarMapJetBrainsMonoBold
+      fonts:
+        - asset: lib/blocks/maps/friend_radar_map/assets/JetBrainsMono-Bold.ttf
+    - family: FriendRadarMapJetBrainsMonoMedium
+      fonts:
+        - asset: lib/blocks/maps/friend_radar_map/assets/JetBrainsMono-Medium.ttf
+    - family: FriendRadarMapPixelifySans700
+      fonts:
+        - asset: lib/blocks/maps/friend_radar_map/assets/PixelifySans-700.ttf
+    - family: MarketBagCheckoutArchivoExtraBold
+      fonts:
+        - asset: lib/blocks/forms/market_bag_checkout/assets/Archivo-ExtraBold.ttf
+    - family: MarketBagCheckoutArchivoMedium
+      fonts:
+        - asset: lib/blocks/forms/market_bag_checkout/assets/Archivo-Medium.ttf
+    - family: MarketBagCheckoutArchivoSemiBold
+      fonts:
+        - asset: lib/blocks/forms/market_bag_checkout/assets/Archivo-SemiBold.ttf
+    - family: MarketBagCheckoutJetBrainsMonoMedium
+      fonts:
+        - asset: lib/blocks/forms/market_bag_checkout/assets/JetBrainsMono-Medium.ttf
+    - family: QuestMapUnrollIonicons
+      fonts:
+        - asset: lib/blocks/maps/quest_map_unroll/assets/Ionicons.ttf
+    - family: QuestMapUnrollNunitoBlack
+      fonts:
+        - asset: lib/blocks/maps/quest_map_unroll/assets/Nunito-Black.ttf
+    - family: QuestMapUnrollNunitoExtraBold
+      fonts:
+        - asset: lib/blocks/maps/quest_map_unroll/assets/Nunito-ExtraBold.ttf
+    - family: QuestMapUnrollTitanOneRegular
+      fonts:
+        - asset: lib/blocks/maps/quest_map_unroll/assets/TitanOne-Regular.ttf
+    - family: PaddockWidgetBentoMontserratBlack
+      fonts:
+        - asset: lib/blocks/dashboards/paddock_widget_bento/assets/Montserrat-Black.ttf
+    - family: PaddockWidgetBentoMontserratBold
+      fonts:
+        - asset: lib/blocks/dashboards/paddock_widget_bento/assets/Montserrat-Bold.ttf
+    - family: PaddockWidgetBentoMontserratExtraBold
+      fonts:
+        - asset: lib/blocks/dashboards/paddock_widget_bento/assets/Montserrat-ExtraBold.ttf
+    - family: PaddockWidgetBentoMontserratMedium
+      fonts:
+        - asset: lib/blocks/dashboards/paddock_widget_bento/assets/Montserrat-Medium.ttf
+    - family: PaddockWidgetBentoMontserratSemiBold
+      fonts:
+        - asset: lib/blocks/dashboards/paddock_widget_bento/assets/Montserrat-SemiBold.ttf
+    - family: FilamentBulbDimmerInterBold
+      fonts:
+        - asset: lib/blocks/cards/filament_bulb_dimmer/assets/Inter-Bold.ttf
+    - family: FilamentBulbDimmerInterMedium
+      fonts:
+        - asset: lib/blocks/cards/filament_bulb_dimmer/assets/Inter-Medium.ttf
+    - family: FilamentBulbDimmerInterRegular
+      fonts:
+        - asset: lib/blocks/cards/filament_bulb_dimmer/assets/Inter-Regular.ttf
+    - family: FilamentBulbDimmerInterSemiBold
+      fonts:
+        - asset: lib/blocks/cards/filament_bulb_dimmer/assets/Inter-SemiBold.ttf
+    - family: SapphireWatchCrownPoppinsMedium
+      fonts:
+        - asset: lib/blocks/details/sapphire_watch_crown/assets/Poppins-Medium.ttf
+    - family: SapphireWatchCrownPoppinsRegular
+      fonts:
+        - asset: lib/blocks/details/sapphire_watch_crown/assets/Poppins-Regular.ttf
+    - family: SapphireWatchCrownPoppinsSemiBold
+      fonts:
+        - asset: lib/blocks/details/sapphire_watch_crown/assets/Poppins-SemiBold.ttf
+    - family: SeasonTierMedalsBarlowCondensedExtraBold
+      fonts:
+        - asset: lib/blocks/rewards/season_tier_medals/assets/BarlowCondensed-ExtraBold.ttf
+    - family: SeasonTierMedalsInterMedium
+      fonts:
+        - asset: lib/blocks/rewards/season_tier_medals/assets/Inter-Medium.ttf
+    - family: SeasonTierMedalsInterRegular
+      fonts:
+        - asset: lib/blocks/rewards/season_tier_medals/assets/Inter-Regular.ttf
+    - family: SeasonTierMedalsInterSemiBold
+      fonts:
+        - asset: lib/blocks/rewards/season_tier_medals/assets/Inter-SemiBold.ttf
+    - family: SmokedClocheRevealOutfitBold
+      fonts:
+        - asset: lib/blocks/details/smoked_cloche_reveal/assets/Outfit-Bold.ttf
+    - family: SmokedClocheRevealOutfitMedium
+      fonts:
+        - asset: lib/blocks/details/smoked_cloche_reveal/assets/Outfit-Medium.ttf
+    - family: SmokedClocheRevealOutfitRegular
+      fonts:
+        - asset: lib/blocks/details/smoked_cloche_reveal/assets/Outfit-Regular.ttf
+    - family: SmokedClocheRevealOutfitSemiBold
+      fonts:
+        - asset: lib/blocks/details/smoked_cloche_reveal/assets/Outfit-SemiBold.ttf
+    - family: StormCloudWeatherInterRegular
+      fonts:
+        - asset: lib/blocks/details/storm_cloud_weather/assets/Inter-Regular.ttf
+    - family: StormCloudWeatherInterSemiBold
+      fonts:
+        - asset: lib/blocks/details/storm_cloud_weather/assets/Inter-SemiBold.ttf
+    - family: StormCloudWeatherOutfitMedium
+      fonts:
+        - asset: lib/blocks/details/storm_cloud_weather/assets/Outfit-Medium.ttf
+    - family: SunUvBuddyInterMedium
+      fonts:
+        - asset: lib/blocks/sheets/sun_uv_buddy/assets/Inter-Medium.ttf
+    - family: SunUvBuddyInterRegular
+      fonts:
+        - asset: lib/blocks/sheets/sun_uv_buddy/assets/Inter-Regular.ttf
+    - family: SunUvBuddyInterSemiBold
+      fonts:
+        - asset: lib/blocks/sheets/sun_uv_buddy/assets/Inter-SemiBold.ttf
+    - family: SunUvBuddyNunitoExtraBold
+      fonts:
+        - asset: lib/blocks/sheets/sun_uv_buddy/assets/Nunito-ExtraBold.ttf
+    - family: TapRidePassArchivoExtraBold
+      fonts:
+        - asset: lib/blocks/cards/tap_ride_pass/assets/Archivo-ExtraBold.ttf
+    - family: TapRidePassArchivoMedium
+      fonts:
+        - asset: lib/blocks/cards/tap_ride_pass/assets/Archivo-Medium.ttf
+    - family: TapRidePassArchivoSemiBold
+      fonts:
+        - asset: lib/blocks/cards/tap_ride_pass/assets/Archivo-SemiBold.ttf
+    - family: TapRidePassJetBrainsMonoMedium
+      fonts:
+        - asset: lib/blocks/cards/tap_ride_pass/assets/JetBrainsMono-Medium.ttf
+    - family: TumbleCardRoutineGeistRegular
+      fonts:
+        - asset: lib/blocks/dashboards/tumble_card_routine/assets/Geist-Regular.ttf
+    - family: TumbleCardRoutineGeistSemiBold
+      fonts:
+        - asset: lib/blocks/dashboards/tumble_card_routine/assets/Geist-SemiBold.ttf
+    - family: ZodiacJellyDishNunitoBlack
+      fonts:
+        - asset: lib/blocks/cards/zodiac_jelly_dish/assets/Nunito-Black.ttf
+    - family: ZodiacJellyDishNunitoExtraBold
+      fonts:
+        - asset: lib/blocks/cards/zodiac_jelly_dish/assets/Nunito-ExtraBold.ttf
+    - family: AppIconAtelierInstrumentSerifRegular
+      fonts:
+        - asset: lib/blocks/pickers/app_icon_atelier/assets/InstrumentSerif-Regular.ttf
+    - family: AppIconAtelierInterMedium
+      fonts:
+        - asset: lib/blocks/pickers/app_icon_atelier/assets/Inter-Medium.ttf
+    - family: AppIconAtelierInterRegular
+      fonts:
+        - asset: lib/blocks/pickers/app_icon_atelier/assets/Inter-Regular.ttf
+    - family: AppIconAtelierInterSemiBold
+      fonts:
+        - asset: lib/blocks/pickers/app_icon_atelier/assets/Inter-SemiBold.ttf
+    - family: CashbackPickFiveInterBold
+      fonts:
+        - asset: lib/blocks/pickers/cashback_pick_five/assets/Inter-Bold.ttf
+    - family: CashbackPickFiveInterExtraBold
+      fonts:
+        - asset: lib/blocks/pickers/cashback_pick_five/assets/Inter-ExtraBold.ttf
+    - family: CashbackPickFiveInterMedium
+      fonts:
+        - asset: lib/blocks/pickers/cashback_pick_five/assets/Inter-Medium.ttf
+    - family: CashbackPickFiveInterRegular
+      fonts:
+        - asset: lib/blocks/pickers/cashback_pick_five/assets/Inter-Regular.ttf
+    - family: CleanAirDialManropeBold
+      fonts:
+        - asset: lib/blocks/sliders/clean_air_dial/assets/Manrope-Bold.ttf
+    - family: CleanAirDialManropeMedium
+      fonts:
+        - asset: lib/blocks/sliders/clean_air_dial/assets/Manrope-Medium.ttf
+    - family: CleanAirDialManropeRegular
+      fonts:
+        - asset: lib/blocks/sliders/clean_air_dial/assets/Manrope-Regular.ttf
+    - family: CleanAirDialManropeSemiBold
+      fonts:
+        - asset: lib/blocks/sliders/clean_air_dial/assets/Manrope-SemiBold.ttf
+    - family: GlowDialReminderDotoBold
+      fonts:
+        - asset: lib/blocks/pickers/glow_dial_reminder/assets/Doto-Bold.ttf
+    - family: GlowDialReminderUrbanistMedium
+      fonts:
+        - asset: lib/blocks/pickers/glow_dial_reminder/assets/Urbanist-Medium.ttf
+    - family: GlowDialReminderUrbanistRegular
+      fonts:
+        - asset: lib/blocks/pickers/glow_dial_reminder/assets/Urbanist-Regular.ttf
+    - family: IconEraScrubberInterMedium
+      fonts:
+        - asset: lib/blocks/pickers/icon_era_scrubber/assets/Inter-Medium.ttf
+    - family: IconEraScrubberInterRegular
+      fonts:
+        - asset: lib/blocks/pickers/icon_era_scrubber/assets/Inter-Regular.ttf
+    - family: IconEraScrubberInterSemiBold
+      fonts:
+        - asset: lib/blocks/pickers/icon_era_scrubber/assets/Inter-SemiBold.ttf
+    - family: IslandSleepDialInterBold
+      fonts:
+        - asset: lib/blocks/pickers/island_sleep_dial/assets/Inter-Bold.ttf
+    - family: IslandSleepDialInterRegular
+      fonts:
+        - asset: lib/blocks/pickers/island_sleep_dial/assets/Inter-Regular.ttf
+    - family: IslandSleepDialInterSemiBold
+      fonts:
+        - asset: lib/blocks/pickers/island_sleep_dial/assets/Inter-SemiBold.ttf
+    - family: IslandSleepDialIonicons
+      fonts:
+        - asset: lib/blocks/pickers/island_sleep_dial/assets/Ionicons.ttf
+    - family: MonsterAgePickerNunitoBlack
+      fonts:
+        - asset: lib/blocks/pickers/monster_age_picker/assets/Nunito-Black.ttf
+    - family: MonsterAgePickerTitanOneRegular
+      fonts:
+        - asset: lib/blocks/pickers/monster_age_picker/assets/TitanOne-Regular.ttf
+    - family: NeonContourMoodInterMedium
+      fonts:
+        - asset: lib/blocks/pickers/neon_contour_mood/assets/Inter-Medium.ttf
+    - family: NeonContourMoodInterRegular
+      fonts:
+        - asset: lib/blocks/pickers/neon_contour_mood/assets/Inter-Regular.ttf
+    - family: NeonContourMoodInterSemiBold
+      fonts:
+        - asset: lib/blocks/pickers/neon_contour_mood/assets/Inter-SemiBold.ttf
+    - family: NeonContourMoodNunitoExtraBold
+      fonts:
+        - asset: lib/blocks/pickers/neon_contour_mood/assets/Nunito-ExtraBold.ttf
+    - family: ClayPromptInterMedium
+      fonts:
+        - asset: lib/blocks/inputs/clay_prompt/assets/Inter-Medium.ttf
+    - family: ClayPromptInterRegular
+      fonts:
+        - asset: lib/blocks/inputs/clay_prompt/assets/Inter-Regular.ttf
+    - family: ClayPromptInterSemiBold
+      fonts:
+        - asset: lib/blocks/inputs/clay_prompt/assets/Inter-SemiBold.ttf
+    - family: ElasticStringQuizBarlowBold
+      fonts:
+        - asset: lib/blocks/inputs/elastic_string_quiz/assets/Barlow-Bold.ttf
+    - family: ElasticStringQuizBarlowMedium
+      fonts:
+        - asset: lib/blocks/inputs/elastic_string_quiz/assets/Barlow-Medium.ttf
+    - family: ElasticStringQuizBarlowSemiBold
+      fonts:
+        - asset: lib/blocks/inputs/elastic_string_quiz/assets/Barlow-SemiBold.ttf
+    - family: HoneyDrizzleStepperAntonRegular
+      fonts:
+        - asset: lib/blocks/sliders/honey_drizzle_stepper/assets/Anton-Regular.ttf
+    - family: HoneyDrizzleStepperFrauncesSemiBold
+      fonts:
+        - asset: lib/blocks/sliders/honey_drizzle_stepper/assets/Fraunces-SemiBold.ttf
+    - family: HoneyDrizzleStepperInterMedium
+      fonts:
+        - asset: lib/blocks/sliders/honey_drizzle_stepper/assets/Inter-Medium.ttf
+    - family: HoneyDrizzleStepperInterSemiBold
+      fonts:
+        - asset: lib/blocks/sliders/honey_drizzle_stepper/assets/Inter-SemiBold.ttf
+    - family: LensVolumeSliderInterDisplaySemiBold
+      fonts:
+        - asset: lib/blocks/sliders/lens_volume_slider/assets/InterDisplay-SemiBold.ttf
+    - family: MoodMaskVoiceInstrumentSerifItalic
+      fonts:
+        - asset: lib/blocks/inputs/mood_mask_voice/assets/InstrumentSerif-Italic.ttf
+    - family: ParticleRibbonVoiceInterTightExtraLight
+      fonts:
+        - asset: lib/blocks/inputs/particle_ribbon_voice/assets/InterTight-ExtraLight.ttf
+    - family: ParticleRibbonVoiceInterTightLight
+      fonts:
+        - asset: lib/blocks/inputs/particle_ribbon_voice/assets/InterTight-Light.ttf
+    - family: SpinMorphIconsBricolageHeadline
+      fonts:
+        - asset: lib/blocks/pickers/spin_morph_icons/assets/BricolageHeadline.ttf
+    - family: SpinMorphIconsInterMedium
+      fonts:
+        - asset: lib/blocks/pickers/spin_morph_icons/assets/Inter-Medium.ttf
+    - family: TinyWorldPickerIonicons
+      fonts:
+        - asset: lib/blocks/pickers/tiny_world_picker/assets/Ionicons.ttf
+    - family: TinyWorldPickerMaterialCommunityIcons
+      fonts:
+        - asset: lib/blocks/pickers/tiny_world_picker/assets/MaterialCommunityIcons.ttf
+    - family: TinyWorldPickerNunitoBlack
+      fonts:
+        - asset: lib/blocks/pickers/tiny_world_picker/assets/Nunito-Black.ttf
+    - family: TinyWorldPickerNunitoExtraBold
+      fonts:
+        - asset: lib/blocks/pickers/tiny_world_picker/assets/Nunito-ExtraBold.ttf
+    - family: TinyWorldPickerTitanOneRegular
+      fonts:
+        - asset: lib/blocks/pickers/tiny_world_picker/assets/TitanOne-Regular.ttf
+    - family: TwinRingTimePickerInterTightSemiBold
+      fonts:
+        - asset: lib/blocks/pickers/twin_ring_time_picker/assets/InterTight-SemiBold.ttf
+    - family: TwinRingTimePickerOnestExtraBold
+      fonts:
+        - asset: lib/blocks/pickers/twin_ring_time_picker/assets/Onest-ExtraBold.ttf
+    - family: WaveFieldPadOutfitMedium
+      fonts:
+        - asset: lib/blocks/sliders/wave_field_pad/assets/Outfit-Medium.ttf
+    - family: WaveFieldPadOutfitRegular
+      fonts:
+        - asset: lib/blocks/sliders/wave_field_pad/assets/Outfit-Regular.ttf
+    - family: WaveFieldPadOutfitTabularMedium
+      fonts:
+        - asset: lib/blocks/sliders/wave_field_pad/assets/OutfitTabular-Medium.ttf
+    - family: WindChimeTonesInterMedium
+      fonts:
+        - asset: lib/blocks/pickers/wind_chime_tones/assets/Inter-Medium.ttf
+    - family: WindChimeTonesInterRegular
+      fonts:
+        - asset: lib/blocks/pickers/wind_chime_tones/assets/Inter-Regular.ttf
+    - family: WindChimeTonesInterSemiBold
+      fonts:
+        - asset: lib/blocks/pickers/wind_chime_tones/assets/Inter-SemiBold.ttf
+    - family: BlurEdgeTypeInBebasNeueRegular
+      fonts:
+        - asset: lib/blocks/text/blur_edge_type_in/assets/BebasNeue-Regular.ttf
+    - family: DotCloudDigitsPoppinsSemiBold
+      fonts:
+        - asset: lib/blocks/text/dot_cloud_digits/assets/Poppins-SemiBold.ttf
+    - family: FallingWordStickersInterTightMedium
+      fonts:
+        - asset: lib/blocks/text/falling_word_stickers/assets/InterTight-Medium.ttf
+    - family: InlinePillRevealOutfitLight
+      fonts:
+        - asset: lib/blocks/text/inline_pill_reveal/assets/Outfit-Light.ttf
+    - family: InlinePillRevealOutfitMedium
+      fonts:
+        - asset: lib/blocks/text/inline_pill_reveal/assets/Outfit-Medium.ttf
+    - family: InlinePillRevealOutfitRegular
+      fonts:
+        - asset: lib/blocks/text/inline_pill_reveal/assets/Outfit-Regular.ttf
+    - family: KaraokeLyricsHighlightPoppinsBold
+      fonts:
+        - asset: lib/blocks/text/karaoke_lyrics_highlight/assets/Poppins-Bold.ttf
+    - family: KineticStatsStoryInterTightBold
+      fonts:
+        - asset: lib/blocks/text/kinetic_stats_story/assets/InterTight-Bold.ttf
+    - family: LiquidFillWordPaytoneOneRegular
+      fonts:
+        - asset: lib/blocks/text/liquid_fill_word/assets/PaytoneOne-Regular.ttf
+    - family: MorphingTitleMenuAntonRegular
+      fonts:
+        - asset: lib/blocks/text/morphing_title_menu/assets/Anton-Regular.ttf
+    - family: PosterMorphCarouselArchivoExpandedBlack
+      fonts:
+        - asset: lib/blocks/text/poster_morph_carousel/assets/ArchivoExpanded-Black.ttf
+    - family: RevolvingTextRingArchivoBlackRegular
+      fonts:
+        - asset: lib/blocks/text/revolving_text_ring/assets/ArchivoBlack-Regular.ttf
+    - family: RgbGlitchHeadlineJostLight
+      fonts:
+        - asset: lib/blocks/text/rgb_glitch_headline/assets/Jost-Light.ttf
+    - family: RollingCountdownDigitsAntonRegular
+      fonts:
+        - asset: lib/blocks/text/rolling_countdown_digits/assets/Anton-Regular.ttf
+    - family: RopeTextTrailInstrumentSerifItalic
+      fonts:
+        - asset: lib/blocks/text/rope_text_trail/assets/InstrumentSerif-Italic.ttf
+    - family: RopeTextTrailInstrumentSerifRegular
+      fonts:
+        - asset: lib/blocks/text/rope_text_trail/assets/InstrumentSerif-Regular.ttf
+    - family: ScrambleDecodeHeadlineSpaceGroteskMedium
+      fonts:
+        - asset: lib/blocks/text/scramble_decode_headline/assets/SpaceGrotesk-Medium.ttf
+    - family: ShredBlurNumberArchivoBlackRegular
+      fonts:
+        - asset: lib/blocks/text/shred_blur_number/assets/ArchivoBlack-Regular.ttf
+    - family: SplitFlapBoardBarlowSemiBold
+      fonts:
+        - asset: lib/blocks/text/split_flap_board/assets/Barlow-SemiBold.ttf
+    - family: SwipeFlipWordArchivoExpandedBlack
+      fonts:
+        - asset: lib/blocks/text/swipe_flip_word/assets/ArchivoExpandedBlack.ttf
+    - family: TextEffectKeysGeistBold
+      fonts:
+        - asset: lib/blocks/text/text_effect_keys/assets/Geist-Bold.ttf
+    - family: TextEffectKeysGeistItalic
+      fonts:
+        - asset: lib/blocks/text/text_effect_keys/assets/Geist-Italic.ttf
+    - family: TextEffectKeysGeistMedium
+      fonts:
+        - asset: lib/blocks/text/text_effect_keys/assets/Geist-Medium.ttf
+    - family: TextEffectKeysGeistRegular
+      fonts:
+        - asset: lib/blocks/text/text_effect_keys/assets/Geist-Regular.ttf
+    - family: TextEffectKeysGeistSemiBold
+      fonts:
+        - asset: lib/blocks/text/text_effect_keys/assets/Geist-SemiBold.ttf
+    - family: ThinkingWordShimmerInterSemiBold
+      fonts:
+        - asset: lib/blocks/text/thinking_word_shimmer/assets/Inter-SemiBold.ttf
+    - family: WeightWaveWallEpilogueVF
+      fonts:
+        - asset: lib/blocks/text/weight_wave_wall/assets/Epilogue-VF.ttf
+    - family: NoodleNetOrbitInstrumentSerifItalic
+      fonts:
+        - asset: lib/blocks/playground/noodle_net_orbit/assets/InstrumentSerif-Italic.ttf
+    - family: NoodleNetOrbitInstrumentSerifRegular
+      fonts:
+        - asset: lib/blocks/playground/noodle_net_orbit/assets/InstrumentSerif-Regular.ttf
+    - family: SpinningTopToyDMSerifDisplayRegular
+      fonts:
+        - asset: lib/blocks/playground/spinning_top_toy/assets/DMSerifDisplay-Regular.ttf
+    - family: SpinningTopToyInterMedium
+      fonts:
+        - asset: lib/blocks/playground/spinning_top_toy/assets/Inter-Medium.ttf
+    - family: SpinningTopToyInterSemiBold
+      fonts:
+        - asset: lib/blocks/playground/spinning_top_toy/assets/Inter-SemiBold.ttf
+    - family: CheeseDripBurgerAntonRegular
+      fonts:
+        - asset: lib/blocks/splash/cheese_drip_burger/assets/Anton-Regular.ttf
+    - family: CosmicDriftSplashQuestrialRegular
+      fonts:
+        - asset: lib/blocks/splash/cosmic_drift_splash/assets/Questrial-Regular.ttf
+    - family: PaintPourSplashArchivoExpandedBlack
+      fonts:
+        - asset: lib/blocks/splash/paint_pour_splash/assets/ArchivoExpandedBlack.ttf
+    - family: PaintPourSplashInterMedium
+      fonts:
+        - asset: lib/blocks/splash/paint_pour_splash/assets/InterMedium.ttf
+    - family: SketchCoffeeSplashCoveredByYourGrace
+      fonts:
+        - asset: lib/blocks/splash/sketch_coffee_splash/assets/CoveredByYourGrace.ttf
+    - family: SketchCoffeeSplashReenieBeanie
+      fonts:
+        - asset: lib/blocks/splash/sketch_coffee_splash/assets/ReenieBeanie.ttf
+    - family: BackOnlinePlugBarlowCondensedExtraBold
+      fonts:
+        - asset: lib/blocks/states/back_online_plug/assets/BarlowCondensed-ExtraBold.ttf
+    - family: BackOnlinePlugInterMedium
+      fonts:
+        - asset: lib/blocks/states/back_online_plug/assets/Inter-Medium.ttf
+    - family: BackOnlinePlugInterSemiBold
+      fonts:
+        - asset: lib/blocks/states/back_online_plug/assets/Inter-SemiBold.ttf
+    - family: GleamLineIntroNewsreader
+      fonts:
+        - asset: lib/blocks/text/gleam_line_intro/assets/Newsreader.ttf
+    - family: GleamLineIntroNewsreaderItalic
+      fonts:
+        - asset: lib/blocks/text/gleam_line_intro/assets/NewsreaderItalic.ttf
+    - family: SkyTimeScrubInterMedium
+      fonts:
+        - asset: lib/blocks/pickers/sky_time_scrub/assets/Inter-Medium.ttf
+    - family: SkyTimeScrubInterRegular
+      fonts:
+        - asset: lib/blocks/pickers/sky_time_scrub/assets/Inter-Regular.ttf
+    - family: SkyTimeScrubInterSemiBold
+      fonts:
+        - asset: lib/blocks/pickers/sky_time_scrub/assets/Inter-SemiBold.ttf
+    - family: FrostCardControlsInterBold
+      fonts:
+        - asset: lib/blocks/cards/frost_card_controls/assets/Inter-Bold.ttf
+    - family: FrostCardControlsInterMedium
+      fonts:
+        - asset: lib/blocks/cards/frost_card_controls/assets/Inter-Medium.ttf
+    - family: FrostCardControlsInterRegular
+      fonts:
+        - asset: lib/blocks/cards/frost_card_controls/assets/Inter-Regular.ttf
+    - family: FrostCardControlsInterSemiBold
+      fonts:
+        - asset: lib/blocks/cards/frost_card_controls/assets/Inter-SemiBold.ttf
+    - family: FrostCardControlsPoppinsSemiBold
+      fonts:
+        - asset: lib/blocks/cards/frost_card_controls/assets/Poppins-SemiBold.ttf
+    - family: GlassPayMorphOutfitLight
+      fonts:
+        - asset: lib/blocks/cards/glass_pay_morph/assets/Outfit-Light.ttf
+    - family: GlassPayMorphOutfitMedium
+      fonts:
+        - asset: lib/blocks/cards/glass_pay_morph/assets/Outfit-Medium.ttf
+    - family: GlassPayMorphOutfitRegular
+      fonts:
+        - asset: lib/blocks/cards/glass_pay_morph/assets/Outfit-Regular.ttf
+    - family: GlassPayMorphOutfitSemiBold
+      fonts:
+        - asset: lib/blocks/cards/glass_pay_morph/assets/Outfit-SemiBold.ttf
+    - family: TrophyFanCaseArchivoMedium
+      fonts:
+        - asset: lib/blocks/rewards/trophy_fan_case/assets/Archivo-Medium.ttf
+    - family: TrophyFanCaseArchivoRegular
+      fonts:
+        - asset: lib/blocks/rewards/trophy_fan_case/assets/Archivo-Regular.ttf
+    - family: TrophyFanCaseArchivoSemiBold
+      fonts:
+        - asset: lib/blocks/rewards/trophy_fan_case/assets/Archivo-SemiBold.ttf
+    - family: YearPhotoCounterArchivoExpandedBlack
+      fonts:
+        - asset: lib/blocks/text/year_photo_counter/assets/ArchivoExpanded-Black.ttf
+    - family: YearPhotoCounterJetBrainsMonoMedium
+      fonts:
+        - asset: lib/blocks/text/year_photo_counter/assets/JetBrainsMono-Medium.ttf
+    - family: ReededGlassRevealUrbanistLight
+      fonts:
+        - asset: lib/blocks/cards/reeded_glass_reveal/assets/Urbanist-Light.ttf
+    - family: ReededGlassRevealUrbanistRegular
+      fonts:
+        - asset: lib/blocks/cards/reeded_glass_reveal/assets/Urbanist-Regular.ttf
+    - family: FolioFeatureLibraryIonicons
+      fonts:
+        - asset: lib/blocks/dashboards/folio_feature_library/assets/Ionicons.ttf
+    - family: PastePlacesImportAnybodyExtraBold
+      fonts:
+        - asset: lib/blocks/inputs/paste_places_import/assets/Anybody-ExtraBold.ttf
+    - family: PastePlacesImportAnybodyText
+      fonts:
+        - asset: lib/blocks/inputs/paste_places_import/assets/Anybody-Text.ttf
+    - family: TokenFusionSplashOutfitRegular
+      fonts:
+        - asset: lib/blocks/splash/token_fusion_splash/assets/Outfit-Regular.ttf
+    - family: PrismaticGameProfilemci
+      fonts:
+        - asset: lib/blocks/cards/prismatic_game_profile/assets/mci.ttf
+    - family: PickleFlavourWipeFigtreeBlack
+      fonts:
+        - asset: lib/blocks/carousels/pickle_flavour_wipe/assets/Figtree-Black.ttf
+    - family: PickleFlavourWipeFrauncesItalic
+      fonts:
+        - asset: lib/blocks/carousels/pickle_flavour_wipe/assets/Fraunces-Italic.ttf

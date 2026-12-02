@@ -7,8 +7,9 @@ The code of the blocks on [nativecook.dev](https://nativecook.dev): mobile UI co
 | `react-native/` | Expo SDK 57, React Native 0.86, Expo Router, Reanimated 4, Skia, WebGPU |
 | `swift/` | SwiftUI, iOS 17+ |
 | `kotlin/` | Jetpack Compose, Android 8+ |
+| `flutter/` | Flutter and Dart on iOS and Android: earlier ports of some Free blocks, kept as reference code |
 
-Every block page on nativecook.dev links to its folder here, and its prompts link to the files your coding agent should read.
+Every block page on nativecook.dev links to its folder here, and its prompts link to the files your coding agent should read. Those pages and prompts cover React Native, SwiftUI and Jetpack Compose only. Flutter is a Pro stack on nativecook.dev: the site does not offer Flutter for a Free block, and Free blocks get no new Flutter ports. The Flutter app here keeps the earlier ports as they are.
 
 ## Where a block lives
 
@@ -18,6 +19,7 @@ A block has a category and a slug, for example `buttons` and `hold-to-confirm`. 
 react-native/src/blocks/buttons/hold-to-confirm/index.tsx
 swift/NativeCook/Blocks/Buttons/HoldToConfirm/HoldToConfirmDemo.swift
 kotlin/app/src/main/java/com/ngocdevv/nativecook/blocks/buttons/holdtoconfirm/HoldToConfirmDemo.kt
+flutter/lib/blocks/buttons/hold_to_confirm/demo.dart      # only for a block with an earlier Flutter port
 ```
 
 The file named above is the block's demo: what the gallery opens. Everything else the block needs sits next to it, in the same folder. Helpers shared by several blocks are in `react-native/src/shared`, `swift/NativeCook/Shared` and the Kotlin app's `shared` package.
@@ -44,6 +46,16 @@ cd kotlin
 ```
 
 or open the `kotlin` folder in Android Studio. `local.properties` must point at the Android SDK (`sdk.dir=…`), or `ANDROID_HOME` must be set. A block that draws with Filament wants an emulator with a real GPU (`-gpu host`).
+
+**Flutter** (earlier ports only)
+
+```bash
+cd flutter
+flutter pub get
+flutter run
+```
+
+Open a Flutter block directly with `flutter run --dart-define=NATIVE_COOK_BLOCK=<slug>`.
 
 Leave an open block with the system's back gesture or button; in the Swift app, swipe in from the left edge. To start an app on one block, without the gallery, pass its slug at launch:
 
