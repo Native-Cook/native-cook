@@ -73,6 +73,10 @@ xcrun simctl openurl booted exp://127.0.0.1:8081/--/hold-to-confirm   # React Na
 | Kotlin / Compose BOM | 2.4.21 / 2026.09.00 |
 | compileSdk / minSdk | 37 / 26 |
 
+## License
+
+Released under the [MIT License](LICENSE).
+
 ## About this repository
 
 It is updated automatically each time blocks are added or changed, so pull requests here are not merged. To report a problem with a block, write to [support@nativecook.dev](mailto:support@nativecook.dev). If one of the blocks is based on your design and you want the credit corrected or the block removed, see [nativecook.dev/credits](https://nativecook.dev/credits/).
