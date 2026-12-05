@@ -27,7 +27,7 @@ internal val rpgBottleMeta = mapOf(
     "onion" to RpgBottleMeta(.2471f,.7529f,.3851f,.5292f),
 )
 internal fun rpgRect(x: Float, y: Float, w: Float, h: Float) = RectF(x,y,x+w,y+h)
-internal fun rpgBottleRect(x: Float, y: Float, width: Float, h: Float): RectF = rpgRect(x+(width-h*640f/768f)/2,y,h*640f/768f,h)
+internal fun rpgBottleRect(x: Float, y: Float, width: Float, h: Float): RectF = rpgRect(x+(width-kotlin.math.round(h*640f/768f))/2,y,kotlin.math.round(h*640f/768f),h)
 internal class RpgLayout(val w: Float, val h: Float, val top: Float, val bottom: Float) {
     val chapterCard = rpgRect(14f, top+184f,w-28f,199f)
     val choicesTop = chapterCard.bottom+31f
@@ -42,6 +42,12 @@ internal class RpgLayout(val w: Float, val h: Float, val top: Float, val bottom:
     val modalTop = maxOf(top+96f,(h-510f)/2+22f)
     val modalPanel = rpgRect(14f,modalTop,w-28f,510f)
     val modalCard = rpgRect(34f,modalTop+46f,modalWidth,372f)
-    val modalBottle get() = rpgBottleRect(34f,modalCard.top+6+156/2f-187*.56f,modalWidth,187f)
+    val modalBottle get() = rpgBottleRect(34f,modalCard.top+kotlin.math.round(6+156/2f-187*.56f),modalWidth,187f)
     val modalStride = modalWidth+16f
+}
+
+/** The source meter spring, mass1/stiffness70/damping15.5. */
+internal data class RpgMeterTransition(val at:Float,val from:Float,val to:Float,val velocity:Float) {
+    fun value(now:Float):Float {val t=kotlin.math.max(0f,now-at);val x=from-to;val d=7.75f;val f=kotlin.math.sqrt(70f-d*d);val b=(velocity+d*x)/f;return to+kotlin.math.exp(-d*t)*(x*kotlin.math.cos(f*t)+b*kotlin.math.sin(f*t))}
+    fun speed(now:Float):Float {val t=kotlin.math.max(0f,now-at);val x=from-to;val d=7.75f;val f=kotlin.math.sqrt(70f-d*d);val b=(velocity+d*x)/f;return kotlin.math.exp(-d*t)*((-d*x+b*f)*kotlin.math.cos(f*t)+(-d*b-x*f)*kotlin.math.sin(f*t))}
 }

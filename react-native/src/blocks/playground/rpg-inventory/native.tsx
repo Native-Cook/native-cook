@@ -8,6 +8,7 @@ import React, {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   type ReactNode,
 } from "react";
 import {
@@ -19,6 +20,7 @@ import {
   Text as RNText,
   useWindowDimensions,
   type TextStyle,
+  type LayoutChangeEvent,
   type ViewStyle,
   type ImageStyle,
   type ImageSourcePropType,
@@ -30,9 +32,9 @@ import Animated, {
   useSharedValue,
   withDelay,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
-import { LinearGradient } from "expo-linear-gradient";
+import { RpgGradient } from "./gradient";
+import { pointRound, intrinsicPointSize } from "./pointGrid";
 export { useSafeAreaInsets } from "react-native-safe-area-context";
 let motionScope: {
   duration: number;
@@ -90,6 +92,8 @@ export interface ViewRef {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export type ViewProps = {
   animateLayout?: boolean;
+  roundPosition?: boolean;
+  onLayout?: (event: LayoutChangeEvent) => void;
   onPress?: () => void;
   disabled?: boolean;
   children?: ReactNode;
@@ -125,10 +129,13 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
     testID,
     onPress,
     disabled,
+    onLayout,
   },
   ref,
 ) {
   const calm = useReducedMotion();
+  const motionDuration = motionScope?.duration ?? 560;
+  const motionDamping = motionScope?.dampingRatio ?? 0.86;
   const sx = useSharedValue(1),
     sy = useSharedValue(1),
     tx = useSharedValue(0),
@@ -149,7 +156,8 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
       ? withDelay(
           config.delay,
           withSpring(value, {
-            duration: config.duration,
+            // Reanimated 4 uses perceptual duration; actual settling time is 1.5x.
+            duration: config.duration / 1.5,
             dampingRatio: config.dampingRatio,
           }),
         )
@@ -157,7 +165,7 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
   };
   useImperativeHandle(ref, () => ({
     get opacity() {
-      return alpha.value;
+      return alpha.get();
     },
     set opacity(n) {
       alpha.value = animate(n);
@@ -186,7 +194,7 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
     },
   }));
   useEffect(() => {
-    const cfg = { duration: 560, dampingRatio: 0.86 };
+    const cfg = { duration: motionDuration / 1.5, dampingRatio: motionDamping };
     ps.value = calm ? (style?.scale ?? 1) : withSpring(style?.scale ?? 1, cfg);
     px.value = calm
       ? (style?.translateX ?? 0)
@@ -196,7 +204,7 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
       : withSpring(style?.translateY ?? 0, cfg);
     pa.value = calm
       ? (style?.opacity ?? 1)
-      : withTiming(style?.opacity ?? 1, { duration: 300 });
+      : withSpring(style?.opacity ?? 1, cfg);
   }, [
     style?.scale,
     style?.translateX,
@@ -207,6 +215,8 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
     py,
     pa,
     calm,
+    motionDuration,
+    motionDamping,
   ]);
   const a = useAnimatedStyle(() => ({
     opacity: alpha.value * pa.value,
@@ -283,6 +293,7 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
   return (
     <Component
       onPress={onPress}
+      onLayout={onLayout}
       disabled={disabled}
       accessibilityRole={onPress ? "button" : undefined}
       testID={testID}
@@ -291,7 +302,9 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
       layout={
         calm
           ? undefined
-          : LinearTransition.springify().duration(560).dampingRatio(0.86)
+          : LinearTransition.springify()
+              .duration(motionDuration / 1.5)
+              .dampingRatio(motionDamping)
       }
       {...(gestureRecognizers ? responder.panHandlers : {})}
       style={[
@@ -307,14 +320,8 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
       ]}
     >
       {gradient && (
-        <LinearGradient
-          pointerEvents="none"
-          colors={gradient.colors as [string, string, ...string[]]}
-          locations={
-            gradient.locations as [number, number, ...number[]] | undefined
-          }
-          start={gradient.start}
-          end={gradient.end}
+        <RpgGradient
+          gradient={gradient}
           style={{
             position: "absolute",
             left: 0,
@@ -329,6 +336,32 @@ const AnimatedRpgView = forwardRef<ViewRef, ViewProps>(function AnimatedRpgView(
     </Component>
   );
 });
+const PointPositionView = forwardRef<ViewRef, ViewProps>(
+  function PointPositionView(props, ref) {
+    const [offset, setOffset] = useState({ x: 0, y: 0 });
+    return (
+      <AnimatedRpgView
+        {...props}
+        ref={ref}
+        style={{
+          ...props.style,
+          translateX: (props.style?.translateX ?? 0) + offset.x,
+          translateY: (props.style?.translateY ?? 0) + offset.y,
+        }}
+        onLayout={(event) => {
+          props.onLayout?.(event);
+          const { x, y } = event.nativeEvent.layout;
+          const next = { x: pointRound(x) - x, y: pointRound(y) - y };
+          if (
+            Math.abs(next.x - offset.x) > 0.0001 ||
+            Math.abs(next.y - offset.y) > 0.0001
+          )
+            setOffset(next);
+        }}
+      />
+    );
+  },
+);
 // Static containers do not allocate shared values or register layout transitions.
 // Modal content contains many small labels; only presentation layers need animation.
 export const View = forwardRef<ViewRef, ViewProps>(
@@ -340,6 +373,7 @@ export const View = forwardRef<ViewRef, ViewProps>(
       isUserInteractionEnabled = true,
       testID,
     } = props;
+    if (props.roundPosition) return <PointPositionView {...props} ref={ref} />;
     if (
       ref ||
       props.onPress ||
@@ -372,14 +406,8 @@ export const View = forwardRef<ViewRef, ViewProps>(
         ]}
       >
         {gradient && (
-          <LinearGradient
-            pointerEvents="none"
-            colors={gradient.colors as [string, string, ...string[]]}
-            locations={
-              gradient.locations as [number, number, ...number[]] | undefined
-            }
-            start={gradient.start}
-            end={gradient.end}
+          <RpgGradient
+            gradient={gradient}
             style={{
               ...StyleSheet.absoluteFill,
               borderRadius: cornerRadius ?? rest.borderRadius,
@@ -401,7 +429,20 @@ export type TextProps = {
   numberOfLines?: number;
   style?: TextStyle;
 };
-export function Text({
+type TextMetrics = { width: number; height: number; rawHeight: number };
+const textMetrics = new Map<string, TextMetrics>();
+export function Text(props: TextProps) {
+  const key =
+    String(props.font ?? "RpgRegular") +
+    "|" +
+    (props.fontSize ?? 16) +
+    "|" +
+    (props.numberOfLines ?? 0) +
+    "|" +
+    String(props.children);
+  return <PointText key={key} {...props} metricKey={key} />;
+}
+function PointText({
   children,
   fontSize = 16,
   font,
@@ -410,11 +451,72 @@ export function Text({
   textAlign,
   numberOfLines,
   style,
-}: TextProps) {
+  metricKey,
+}: TextProps & { metricKey: string }) {
+  const [metrics, setMetrics] = useState<TextMetrics | null>(
+    () => textMetrics.get(metricKey) ?? null,
+  );
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const autoWidth =
+    layout?.width === undefined &&
+    layout?.left === undefined &&
+    layout?.right === undefined;
+  const autoHeight =
+    layout?.height === undefined &&
+    layout?.top === undefined &&
+    layout?.bottom === undefined;
+  const measuredStyle: TextStyle = {};
+  if (metrics) {
+    if (autoWidth) {
+      measuredStyle.width = metrics.width;
+      measuredStyle.maxWidth = "100%";
+    }
+    if (autoHeight) {
+      measuredStyle.height = metrics.height;
+      measuredStyle.paddingTop = (metrics.height - metrics.rawHeight) / 2;
+    }
+  }
   return (
     <RNText
       accessible={style?.opacity !== 0}
+      allowFontScaling={false}
+      ellipsizeMode="tail"
       numberOfLines={numberOfLines}
+      onTextLayout={
+        autoWidth || autoHeight
+          ? (event) => {
+              const lines = event.nativeEvent.lines;
+              if (!lines.length) return;
+              const rawHeight =
+                lines[lines.length - 1].y +
+                lines[lines.length - 1].height -
+                lines[0].y;
+              const size = intrinsicPointSize(
+                Math.max(...lines.map((line) => line.width)),
+                rawHeight,
+              );
+              const next = { ...size, rawHeight };
+              if (
+                !metrics ||
+                next.width !== metrics.width ||
+                next.height !== metrics.height ||
+                Math.abs(next.rawHeight - metrics.rawHeight) > 0.0001
+              ) {
+                textMetrics.set(metricKey, next);
+                setMetrics(next);
+              }
+            }
+          : undefined
+      }
+      onLayout={(event) => {
+        const { x, y } = event.nativeEvent.layout;
+        const next = { x: pointRound(x) - x, y: pointRound(y) - y };
+        if (
+          Math.abs(next.x - position.x) > 0.0001 ||
+          Math.abs(next.y - position.y) > 0.0001
+        )
+          setPosition(next);
+      }}
       style={[
         layout as TextStyle,
         {
@@ -429,7 +531,15 @@ export function Text({
           textAlign,
           includeFontPadding: false,
         },
+        measuredStyle,
         style,
+        {
+          transform: [
+            ...(Array.isArray(style?.transform) ? style.transform : []),
+            { translateX: position.x },
+            { translateY: position.y },
+          ],
+        },
       ]}
     >
       {children}

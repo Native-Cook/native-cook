@@ -178,19 +178,19 @@ export function PotionsModal({
   };
 
   const swiping = () => Date.now() - dragEnded.current < 350;
-  const close = (commit: boolean) => {
+  const close = (commit: boolean, scriptedSelection?: string) => {
     if (closing.current || stageRef.current !== 1 || swiping()) return;
     closing.current = true;
     const target =
       mode === "cards"
         ? list[indexRef.current].id
         : commit
-          ? pending
+          ? (scriptedSelection ?? pending)
           : equipped;
     if (commit) {
       // One focal point: the shockwave belongs to the landing, not to the button.
       haptic.success();
-      onCommit(pending);
+      onCommit(scriptedSelection ?? pending);
     }
     setTabOpen(false);
     const leave = () => {
@@ -227,10 +227,7 @@ export function PotionsModal({
     } else leave();
   };
 
-  const toggle = (i: number) => {
-    if (swiping()) return;
-    if (i !== indexRef.current) return goTo(i);
-    const on = pending !== list[i].id;
+  const updatePending = (i: number, on: boolean) => {
     setPending(on ? list[i].id : null);
     bottles.current.get(i)?.slosh(on ? 2.2 : -2.2);
     haptic.thud();
@@ -241,16 +238,48 @@ export function PotionsModal({
         0.55,
       );
   };
+  const toggle = (i: number) => {
+    if (swiping()) return;
+    if (i !== indexRef.current) return goTo(i);
+    updatePending(i, pending !== list[i].id);
+  };
+  // openModal clears the previous panel's command; a cold mount must replay its
+  // first current command rather than treating it as already handled.
+  const handledCommand = useRef(0);
   useEffect(() => {
-    if (!command) return;
-    if (command.action === "select" && command.index !== undefined)
-      goTo(command.index);
-    if (command.action === "toggle") toggle(indexRef.current);
-    if (command.action === "save") close(true);
-    if (command.action === "cancel") close(false);
-    // Commands share the manual carousel, toggle, commit and dismiss paths.
+    if (!command || command.n === handledCommand.current) return;
+    // A cold lazy mount can finish after a scripted beat. Retain terminal actions
+    // until the panel enters, and make their intended selection explicit.
+    if (
+      (command.action === "save" || command.action === "cancel") &&
+      stage !== 1
+    )
+      return;
+    // Replay external timer commands on the next event turn, as touch events are.
+    const replay = setTimeout(() => {
+      handledCommand.current = command.n;
+      if (
+        (command.action === "select" ||
+          command.action === "equip" ||
+          command.action === "save" ||
+          command.action === "cancel") &&
+        command.index !== undefined
+      )
+        goTo(command.index);
+      if (command.action === "equip" && command.index !== undefined)
+        updatePending(command.index, true);
+      if (command.action === "toggle") toggle(indexRef.current);
+      if (command.action === "save")
+        close(
+          true,
+          command.index === undefined ? undefined : list[command.index].id,
+        );
+      if (command.action === "cancel") close(false);
+    }, 0);
+    return () => clearTimeout(replay);
+    // Commands share manual carousel/commit paths; guards preserve ordinary touch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [command?.n]);
+  }, [command?.n, stage]);
 
   const gestures = useCallback(() => {
     const pan = new PanGestureRecognizer();

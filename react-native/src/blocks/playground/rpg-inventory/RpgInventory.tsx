@@ -17,7 +17,7 @@ import { rpg, useScreenFrame, type Rect } from "./rpg";
 export const LOOP = 16;
 export type DemoCommand = {
   n: number;
-  action: "choice" | "select" | "toggle" | "save" | "cancel";
+  action: "choice" | "select" | "toggle" | "equip" | "save" | "cancel";
   index?: number;
 };
 /** The reusable component is manual by default. The gallery enables its 16s story. */
@@ -105,6 +105,7 @@ function Game({ autoPlay }: { autoPlay: boolean }) {
 
   const openModal = (startId: string | null, mode: Modal["mode"]) => {
     if (modal) return;
+    setCommand(null);
     setLifted(startId);
     setModal({ startId, mode });
   };
@@ -129,13 +130,13 @@ function Game({ autoPlay }: { autoPlay: boolean }) {
       [1500, () => send("choice", 0)],
       [2700, () => demos.current.openModal("life", "slot")],
       [3500, () => send("select", 2)],
-      [5300, () => send("toggle")],
-      [6400, () => send("save")],
+      [5300, () => send("equip", 2)],
+      [6400, () => send("save", 2)],
       [7400, () => demos.current.openInventory()],
       [9000, () => setSorted(true)],
       [10500, () => demos.current.openModal("clarity", "cards")],
       [11600, () => send("select", 3)],
-      [12800, () => send("cancel")],
+      [12800, () => send("cancel", 3)],
       [13700, () => demos.current.closeInventory()],
       [14700, () => demos.current.reset()],
     ];

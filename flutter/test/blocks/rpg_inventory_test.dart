@@ -61,7 +61,7 @@ Future<void> withSemantics(
 }
 
 void main() {
-  testWidgets('original images and all six live shader programs load', (
+  testWidgets('original images and all eight live shader programs load', (
     tester,
   ) async {
     await preparePort(tester, loadResources: RpgInventory.loadResources);
@@ -69,7 +69,16 @@ void main() {
     expect(resources!.images.length, 36);
     expect(
       resources.programs.keys,
-      containsAll(['liquid', 'glass', 'haze', 'sheen', 'seal', 'meter']),
+      containsAll([
+        'liquid',
+        'glass',
+        'haze',
+        'sheen',
+        'seal',
+        'meter',
+        'bottle_aura',
+        'magic_gradient',
+      ]),
     );
   });
 

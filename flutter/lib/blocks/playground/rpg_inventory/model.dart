@@ -126,8 +126,12 @@ const rpgBottleMeta = {
 };
 Rect rpgRect(double x, double y, double w, double h) =>
     Rect.fromLTWH(x, y, w, h);
-Rect rpgBottleRect(double x, double y, double width, double h) =>
-    rpgRect(x + (width - h * 640 / 768) / 2, y, h * 640 / 768, h);
+Rect rpgBottleRect(double x, double y, double width, double h) => rpgRect(
+  x + (width - (h * 640 / 768).roundToDouble()) / 2,
+  y,
+  (h * 640 / 768).roundToDouble(),
+  h,
+);
 
 /// All hit regions, shader bounds and flying bottles use these same source rects.
 class RpgLayout {
@@ -156,8 +160,12 @@ class RpgLayout {
   double get modalTop => math.max(top + 96, (h - 510) / 2 + 22);
   Rect get modalPanel => rpgRect(14, modalTop, w - 28, 510);
   Rect get modalCard => rpgRect(34, modalTop + 46, modalWidth, 372);
-  Rect get modalBottle =>
-      rpgBottleRect(34, modalCard.top + 84 - 187 * .56, modalWidth, 187);
+  Rect get modalBottle => rpgBottleRect(
+    34,
+    modalCard.top + (84 - 187 * .56).roundToDouble(),
+    modalWidth,
+    187,
+  );
   Rect get carousel =>
       Rect.fromLTRB(16, modalCard.top - 6, w - 16, modalCard.bottom + 50);
   double get modalStride => modalWidth + 16;

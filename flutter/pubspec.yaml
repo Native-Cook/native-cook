@@ -19,6 +19,8 @@ flutter:
     - lib/blocks/playground/rpg_inventory/shaders/sheen.frag
     - lib/blocks/playground/rpg_inventory/shaders/seal.frag
     - lib/blocks/playground/rpg_inventory/shaders/meter.frag
+    - lib/blocks/playground/rpg_inventory/shaders/bottle_aura.frag
+    - lib/blocks/playground/rpg_inventory/shaders/magic_gradient.frag
     - lib/blocks/cards/aura_wallet_widget/aura_page.frag
     - lib/blocks/cards/aura_wallet_widget/aura_shell.frag
     - lib/blocks/cards/card_vacuum_seal/card_vacuum_seal.frag

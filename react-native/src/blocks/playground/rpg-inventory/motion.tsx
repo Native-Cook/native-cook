@@ -36,6 +36,7 @@ export function Reveal({
   delay = 0,
   interaction = true,
   instant = false,
+  roundPosition = false,
 }: {
   children?: ReactNode;
   layout?: ViewProps["layout"];
@@ -48,6 +49,7 @@ export function Reveal({
   interaction?: boolean;
   /** Skip the entrance: the content simply appears. */
   instant?: boolean;
+  roundPosition?: boolean;
 }) {
   const ref = useRef<ViewRef>(null);
   useLayoutEffect(() => {
@@ -67,6 +69,7 @@ export function Reveal({
   return (
     <View
       ref={ref}
+      roundPosition={roundPosition}
       layout={layout}
       style={style}
       isUserInteractionEnabled={interaction}
@@ -121,7 +124,10 @@ export function useAnimateLayout() {
     (update: () => void, _spring: Spring = "smooth", delay = 0) => {
       const run = () => {
         if (reduceMotion()) update();
-        else { const [duration, damping] = springs[_spring]; animatePresentation(update, duration, damping); }
+        else {
+          const [duration, damping] = springs[_spring];
+          animatePresentation(update, duration, damping);
+        }
       };
       if (delay && !reduceMotion()) setTimeout(run, delay * 1000);
       else run();

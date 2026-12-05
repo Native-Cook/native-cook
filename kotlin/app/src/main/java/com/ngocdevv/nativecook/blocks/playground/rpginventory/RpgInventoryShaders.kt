@@ -381,4 +381,184 @@ return float4(col * a, a);
 
 }
     """.trimIndent()
+
+    val meter = """
+uniform float3 uSize;uniform float uPad;uniform float uInset;uniform float2 uFill;uniform float uTime;uniform float uFlash;uniform float uGlint;uniform float2 uStripe;layout(color) uniform float4 uA;layout(color) uniform float4 uB;layout(color) uniform float4 uTrack;
+float roundBox(float2 p, float2 b, float r) {
+  float2 q = abs(p) - b + float2(r, r);
+  return length(max(q, float2(0.0, 0.0))) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float nhash(float2 p) {
+  p = fract(p * float2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float vnoise(float2 p) {
+  float2 i = floor(p);
+  float2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = nhash(i);
+  float b = nhash(i + float2(1.0, 0.0));
+  float c = nhash(i + float2(0.0, 1.0));
+  float d = nhash(i + float2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float fbm(float2 p) {
+  float s = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise(p);
+    p = p * 2.03 + float2(1.7, 9.2);
+    a *= 0.5;
+  }
+  return s;
+}
+
+half4 main(float2 fragCoord){
+
+float2 pos = fragCoord;
+float2 size = uSize.xy;
+float px = uSize.z;
+float2 p = pos - float2(uPad, uPad);
+float2 bar = size - float2(2.0 * uPad, 2.0 * uPad);
+float h = bar.y;
+float rTrack = h * 0.5;
+float dTrack = roundBox(p - bar * 0.5, bar * 0.5, rTrack);
+
+// Track: a recessed groove, darker under its top lip, a hairline catching light below.
+float inTrack = 1.0 - smoothstep(-px, px, dTrack);
+float lip = 1.0 - smoothstep(0.0, h * 0.55, p.y);
+float3 track = uTrack.rgb * (1.0 - 0.35 * lip);
+track += float3(0.05, 0.12, 0.18) * smoothstep(h * 0.4, h, p.y) * 0.35;
+float rim = (1.0 - smoothstep(0.0, 1.2, abs(dTrack + 0.6))) * mix(0.18, 0.4, smoothstep(0.0, h, p.y));
+float3 col = track + float3(0.25, 0.45, 0.6) * rim;
+float alpha = inTrack;
+
+// Fill.
+float ins = uInset;
+float fh = h - 2.0 * ins;
+float fw = max(fh, (bar.x - 2.0 * ins) * uFill.x);
+float2 fc = float2(ins + fw * 0.5, h * 0.5);
+float dFill = roundBox(p - fc, float2(fw * 0.5, fh * 0.5), fh * 0.5);
+float inFill = (1.0 - smoothstep(-px, px, dFill)) * step(0.0005, uFill.x);
+float u = (p.x - ins) / max(fw, 1.0);
+float v = (p.y - ins) / max(fh, 1.0);
+
+// Diagonal stripes that travel toward the leading edge, antialiased.
+float period = uStripe.x;
+float sx = (p.x + (fh - (p.y - ins)) * 0.9 - uTime * uStripe.y) / period;
+float sf = fract(sx);
+float aa = px * 1.5 / period;
+float stripe = smoothstep(0.0, aa, sf) - smoothstep(0.5, 0.5 + aa, sf);
+
+// A slow energy current: domain-warped noise drifting with the stripes.
+float2 q = float2(p.x / 26.0 - uTime * 0.55, p.y / 9.0 + uTime * 0.12);
+float warp = fbm(q + float2(fbm(q * 0.7 + uTime * 0.2), 0.0));
+float energy = smoothstep(0.35, 0.85, warp);
+
+float3 base = mix(uA.rgb, uB.rgb, stripe * 0.62);
+base = mix(base, uB.rgb, energy * 0.22);
+// Tube shading: a lit rim inside both edges, a glossy band on top.
+float edge = 1.0 - smoothstep(0.0, 3.2, -dFill);
+base += uB.rgb * edge * 0.45;
+float gloss = (1.0 - smoothstep(0.05, 0.55, v)) * (1.0 - smoothstep(0.0, 0.18, v) * 0.35);
+base = mix(base, float3(1.0), gloss * 0.22);
+// The leading edge burns brighter while the bar grows, and after a gain.
+float head = smoothstep(fw - 34.0, fw + ins, p.x) ;
+float heat = clamp(uFill.y * 0.6 + uFlash * 0.8 + 0.18 + 0.06 * sin(uTime * 2.6), 0.0, 1.2);
+base = mix(base, float3(0.86, 0.97, 1.0), head * head * heat * 0.55);
+// The sheen: a soft diagonal band of light sweeping the fill.
+float sweep = uGlint * (fw + 80.0) - 40.0;
+float bx = (p.x + (p.y - h * 0.5) * 0.8 - sweep) / 13.0;
+float band = exp(-bx * bx) * step(0.0, uGlint);
+base = mix(base, float3(1.0), band * 0.5);
+base *= 1.0 + uFlash * 0.35;
+
+col = mix(col, base, inFill);
+
+// Halo: light spilling out around the fill and off its leading edge.
+float glowD = max(dFill, 0.0);
+float halo = exp(-glowD / 4.0) * (1.0 - inFill) * (0.2 + 0.5 * uFlash);
+float2 hp = (p - float2(ins + fw - fh * 0.3, h * 0.5)) / float2(fh * (1.0 + uFlash * 0.8), fh * (0.42 + uFlash * 0.3));
+float hot = exp(-dot(hp, hp)) * heat * (1.0 - inFill) * 0.85;
+// Everything outside the bar dies out before the view's edge, so no clipped seam shows.
+float dView = min(min(pos.x, size.x - pos.x), min(pos.y, size.y - pos.y));
+float fadeV = smoothstep(0.0, uPad * 0.85, dView);
+halo *= fadeV;
+hot *= fadeV;
+float3 glow = uB.rgb * halo + mix(uB.rgb, float3(1.0), 0.55) * hot;
+float ga = clamp(halo + hot, 0.0, 1.0) * step(0.0005, uFill.x);
+
+float3 outc = col * alpha + glow;
+float outa = clamp(alpha + ga * (1.0 - alpha), 0.0, 1.0);
+return float4(outc, outa);
+
+}
+    """.trimIndent()
+    val potionAura = """
+uniform float3 uSize; uniform float4 uBody; uniform float3 uFloor; uniform float4 uI; layout(color) uniform float4 uTop; layout(color) uniform float4 uBase;
+
+float nhash(float2 p) {
+  p = fract(p * float2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float vnoise(float2 p) {
+  float2 i = floor(p);
+  float2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = nhash(i);
+  float b = nhash(i + float2(1.0, 0.0));
+  float c = nhash(i + float2(0.0, 1.0));
+  float d = nhash(i + float2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float fbm(float2 p) {
+  float s = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise(p);
+    p = p * 2.03 + float2(1.7, 9.2);
+    a *= 0.5;
+  }
+  return s;
+}
+
+half4 main(float2 fragCoord) {
+
+float2 pos = fragCoord;
+float2 size = uSize.xy;
+float t = uI.z;
+float seed = uI.w;
+float dEdge = min(min(pos.x, size.x - pos.x), min(pos.y, size.y - pos.y));
+float edge = smoothstep(0.0, min(size.x, size.y) * 0.18, dEdge);
+float breath = 0.9 + 0.1 * sin(t * 1.35 + seed * 6.2831853);
+
+float2 q = (pos - uBody.xy) / (uBody.zw * float2(2.4, 2.1));
+float2 nuv = (pos - uBody.xy) / (uBody.z * 1.7) + float2(seed * 5.0, t * 0.1);
+float wisp = fbm(nuv * 1.3 + float2(fbm(nuv * 0.8 - float2(0.0, t * 0.07)), 0.0) * 1.2);
+float wash = exp(-dot(q, q) * 2.1) * (0.7 + 0.55 * wisp) * breath;
+
+float2 b = (pos - uBody.xy) / (uBody.zw * 1.15);
+float bloom = exp(-dot(b, b) * 1.7) * breath;
+
+float2 f = (pos - float2(uFloor.x, uFloor.y + uFloor.z * 0.12)) / float2(uFloor.z * 1.55, uFloor.z * 0.28);
+float caustic = 0.7 + 0.6 * fbm(float2(pos.x / 7.0 + t * 0.35, pos.y / 4.0 - t * 0.22) + seed * 3.0);
+float pool = exp(-dot(f, f) * 1.9) * caustic;
+
+float2 sh = (pos - float2(uFloor.x, uFloor.y - uFloor.z * 0.02)) / float2(uFloor.z * 0.95, uFloor.z * 0.11);
+float shadow = exp(-dot(sh, sh) * 2.2) * 0.42 * uI.y;
+
+float3 hot = mix(uTop.rgb, float3(1.0), 0.2);
+float3 col = mix(uBase.rgb, hot, clamp(bloom * 1.1 + pool * 0.6, 0.0, 1.0));
+float ga = clamp(wash * 0.56 * uI.x + bloom * 0.46 * uI.y + pool * 0.62 * uI.y, 0.0, 0.92) * edge;
+float sa = shadow * edge * (1.0 - clamp(pool, 0.0, 1.0) * 0.6);
+float a = ga + sa * (1.0 - ga);
+float dither = (nhash(pos * 1.37 + float2(fract(t * 7.0), 0.0)) - 0.5) / 255.0;
+float3 rgb = col * ga + float3(dither) * step(0.004, ga);
+return float4(max(rgb, float3(0.0)), a);
+
+}
+    """.trimIndent()
 }

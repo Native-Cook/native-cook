@@ -405,6 +405,7 @@ export function Chapter({
           }}
         >
           <View
+            roundPosition
             layout={{
               flexDirection: "row",
               flexWrap: "wrap",

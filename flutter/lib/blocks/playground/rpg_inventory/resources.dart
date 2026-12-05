@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 
 import 'model.dart';
+import 'magic_painter.dart';
 
 /// Original Blender renders, masks and source fonts; no assembled potion images.
 class RpgResources {
@@ -67,7 +68,16 @@ class RpgResources {
       }),
     );
     final shaders = await Future.wait(
-      ['liquid', 'glass', 'haze', 'sheen', 'seal', 'meter'].map(
+      [
+        'liquid',
+        'glass',
+        'haze',
+        'sheen',
+        'seal',
+        'meter',
+        'bottle_aura',
+        'magic_gradient',
+      ].map(
         (name) async => MapEntry(
           name,
           await ui.FragmentProgram.fromAsset(
@@ -89,16 +99,41 @@ class RpgBottleShaders {
   RpgBottleShaders(RpgResources resources, RpgPotion potion)
     : body = resources.programs['liquid']!.fragmentShader(),
       lens = resources.programs['liquid']!.fragmentShader(),
-      glass = resources.programs['glass']!.fragmentShader() {
+      glass = resources.programs['glass']!.fragmentShader(),
+      aura = resources.programs['bottle_aura']!.fragmentShader(),
+      bubbles = List.generate(
+        14,
+        (_) => List.generate(
+          3,
+          (_) => RpgCachedGradient(resources.programs['magic_gradient']!),
+        ),
+      ) {
     final mask = resources.images['potions/${potion.kind}-mask.png']!;
     for (final shader in [body, lens, glass]) {
       shader.setImageSampler(0, mask);
     }
   }
-  final ui.FragmentShader body, lens, glass;
+  final ui.FragmentShader body, lens, glass, aura;
+  final List<List<RpgCachedGradient>> bubbles;
+  String? kind;
+  void usePotion(RpgResources r, RpgPotion p) {
+    if (kind == p.kind) return;
+    kind = p.kind;
+    final mask = r.images['potions/${p.kind}-mask.png']!;
+    body.setImageSampler(0, mask);
+    lens.setImageSampler(0, mask);
+    glass.setImageSampler(0, mask);
+  }
+
   void dispose() {
     body.dispose();
     lens.dispose();
     glass.dispose();
+    aura.dispose();
+    for (final row in bubbles) {
+      for (final g in row) {
+        g.dispose();
+      }
+    }
   }
 }

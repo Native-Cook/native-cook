@@ -8,6 +8,9 @@ import '../../../shared/paint_kit.dart';
 import 'engine.dart';
 import 'model.dart';
 import 'resources.dart';
+import 'native_physics.dart';
+import 'native_effects.dart';
+import 'magic_painter.dart';
 
 const _text = Color(0xFFEAF6FF),
     _muted = Color(0xFF8FAEC4),
@@ -18,24 +21,34 @@ double _mix(double a, double b, double t) => a + (b - a) * t;
 /// Retains decoded artwork, fragment shader instances and cached text between frames.
 class RpgRenderer {
   RpgRenderer(this.resources) {
-    for (final p in rpgPotions) {
-      bottles[p.id] = RpgBottleShaders(resources, p);
-    }
     _meterShader = resources.programs['meter']!.fragmentShader();
+    _magicPainter = RpgMagicPainter(resources.programs['magic_gradient']!);
     for (final name in ['haze', 'sheen', 'seal']) {
       auras[name] = resources.programs[name]!.fragmentShader();
     }
   }
   final RpgResources resources;
   late final ui.FragmentShader _meterShader;
-  final bottles = <String, RpgBottleShaders>{};
+  final _liquidPrograms = <RpgLiquidState, RpgBottleShaders>{};
+  final _native = RpgNativeEffects();
+  late final RpgMagicPainter _magicPainter;
+  final _liquidBody = Path(),
+      _liquidLens = Path(),
+      _liquidRim = Path(),
+      _glintPath = Path();
+  final _liquidPoints = Float32List(72),
+      _liquidUniforms = Float32List(22),
+      _glassUniforms = Float32List(9),
+      _auraUniforms = Float32List(22);
+  final _layerPaint = Paint();
   final auras = <String, ui.FragmentShader>{};
   final Paint _paint = Paint()
     ..isAntiAlias = true
     ..filterQuality = FilterQuality.low;
   void dispose() {
     _meterShader.dispose();
-    for (final p in bottles.values) {
+    _magicPainter.dispose();
+    for (final p in _liquidPrograms.values) {
       p.dispose();
     }
     for (final p in auras.values) {
@@ -56,6 +69,105 @@ class RpgRenderer {
       _paint,
     );
     _paint.color = const Color(0xFFFFFFFF);
+  }
+
+  double textWidth(String value, double size, {bool bold = false}) =>
+      textPainter(
+        value,
+        typeStyle(
+          size,
+          _text,
+          family: bold ? 'RpgInventoryBold' : 'RpgInventoryRegular',
+        ),
+      ).width.ceilToDouble();
+
+  void odometer(
+    Canvas c,
+    String value,
+    double x,
+    double y,
+    double size,
+    Color color,
+  ) {
+    final widths = [
+      for (final char in value.split(''))
+        int.tryParse(char) != null
+            ? (size * .62).roundToDouble()
+            : textWidth(char, size, bold: true),
+    ];
+    var left = x - widths.fold(0.0, (a, b) => a + b) / 2;
+    for (var i = 0; i < widths.length; i++) {
+      text(
+        c,
+        value[i],
+        left + widths[i] / 2,
+        y,
+        size: size,
+        color: color,
+        bold: true,
+      );
+      left += widths[i];
+    }
+  }
+
+  void paragraph(
+    Canvas c,
+    String value,
+    Rect bounds,
+    double size,
+    Color color, {
+    bool bold = false,
+    int maxLines = 2,
+  }) {
+    final p = textPainter(
+      value,
+      typeStyle(
+        size,
+        color,
+        family: bold ? 'RpgInventoryBold' : 'RpgInventoryRegular',
+      ),
+      width: bounds.width,
+      align: TextAlign.center,
+      maxLines: maxLines,
+    );
+    p.paint(c, bounds.topLeft);
+  }
+
+  // Chapter.tsx uses separately measured words in a wrapping row with 4-point gaps.
+  void quote(Canvas c, Rect bounds) {
+    const value =
+        '“The magical seal hums beneath your hand. It could be broken — but at a cost.”';
+    final rows = <List<String>>[[]], rowWidths = <double>[0];
+    for (final word in value.split(' ')) {
+      final width = textWidth(word, 16), gap = rows.last.isEmpty ? 0.0 : 4.0;
+      if (rowWidths.last + gap + width > bounds.width && rows.last.isNotEmpty) {
+        rows.add([]);
+        rowWidths.add(0);
+      }
+      rowWidths[rowWidths.length - 1] += (rows.last.isEmpty ? 0 : 4) + width;
+      rows.last.add(word);
+    }
+    final line = textPainter(
+      'Hg',
+      typeStyle(16, _text, family: 'RpgInventoryRegular'),
+    ).height;
+    for (var row = 0; row < rows.length; row++) {
+      var x = bounds.center.dx - rowWidths[row] / 2;
+      final y = bounds.center.dy + (row - (rows.length - 1) / 2) * line;
+      for (final word in rows[row]) {
+        final width = textWidth(word, 16);
+        text(
+          c,
+          word,
+          x,
+          y,
+          size: 16,
+          color: const Color(0xFFE3EEF6),
+          align: TextAlign.left,
+        );
+        x += width + 4;
+      }
+    }
   }
 
   void text(
@@ -105,23 +217,33 @@ class RpgRenderer {
     List<Color> colors, [
     double radius = 0,
     Color? stroke,
+    List<double>? positions,
+    bool diagonal = false,
   ]) {
+    final start = diagonal ? Offset(r.left + r.width * .3, r.top) : r.topCenter;
+    final projection = diagonal
+        ? 1.16 / (.16 / (r.width * r.width) + 1 / (r.height * r.height))
+        : 0.0;
+    final end = diagonal
+        ? start + Offset(.4 / r.width, 1 / r.height) * projection
+        : r.bottomCenter;
     _paint
       ..color = const Color(0xFFFFFFFF)
       ..style = PaintingStyle.fill
       ..blendMode = BlendMode.srcOver
       ..shader = ui.Gradient.linear(
-        r.topCenter,
-        r.bottomCenter,
+        start,
+        end,
         colors,
-        colors.length == 2
-            ? null
-            : colors.length == 3
-            ? const [0, .5, 1]
-            : List<double>.generate(
-                colors.length,
-                (i) => i / (colors.length - 1),
-              ),
+        positions ??
+            (colors.length == 2
+                ? null
+                : colors.length == 3
+                ? const [0, .5, 1]
+                : List<double>.generate(
+                    colors.length,
+                    (i) => i / (colors.length - 1),
+                  )),
       );
     c.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(radius)), _paint);
     _paint.shader = null;
@@ -196,6 +318,7 @@ class RpgRenderer {
     String label, {
     String tone = 'azure',
     double size = 15,
+    String? icon,
   }) {
     final colors = tone == 'ember'
         ? [
@@ -206,16 +329,37 @@ class RpgRenderer {
         : tone == 'steel'
         ? [const Color(0xFF627F94), const Color(0xFF475F72)]
         : _azure;
-    fill(c, r, colors, math.min(14, r.height / 2));
-    text(
-      c,
-      label,
-      r.center.dx,
-      r.center.dy,
-      size: size,
-      color: const Color(0xFFFFFFFF),
-      bold: true,
-    );
+    fill(c, r, colors, math.min(14, r.height / 2), null, null, tone != 'steel');
+    if (icon == null) {
+      text(
+        c,
+        label,
+        r.center.dx,
+        r.center.dy,
+        size: size,
+        color: const Color(0xFFFFFFFF),
+        bold: true,
+      );
+    } else {
+      final iconWidth = textPainter(
+        icon,
+        typeStyle(size + 1, _text, family: 'RpgInventoryIcons'),
+      ).width;
+      final left =
+          r.center.dx -
+          (iconWidth + 7 + textWidth(label, size, bold: true)) / 2;
+      glyph(c, icon, left + iconWidth / 2, r.center.dy, size + 1);
+      text(
+        c,
+        label,
+        left + iconWidth + 7,
+        r.center.dy,
+        size: size,
+        color: const Color(0xFFFFFFFF),
+        bold: true,
+        align: TextAlign.left,
+      );
+    }
   }
 
   void iconButton(
@@ -236,96 +380,180 @@ class RpgRenderer {
     glyph(c, icon, x + 22, y + 22, boxed ? 17 : 22);
   }
 
-  void panel(
-    Canvas c,
-    Rect r, {
-    double tabWidth = 150,
-    double tab = 23,
-    double radius = 18,
-  }) {
-    final edge = r.top + tab, cx = r.center.dx, half = tabWidth / 2;
-    final sh = math.min(14.0, tab * .85),
-        sl = math.min(tab * .32, half * .3),
-        cr = math.min(9.0, tab * .45);
-    final p = Path()
-      ..moveTo(r.left + radius, edge)
-      ..lineTo(cx - half - sh, edge)
-      ..quadraticBezierTo(
-        cx - half,
-        edge,
-        cx - half + sl * .45,
-        edge - tab * .45,
-      )
-      ..lineTo(cx - half + sl - sl * cr / tab, r.top + cr)
-      ..quadraticBezierTo(cx - half + sl, r.top, cx - half + sl + cr, r.top)
-      ..lineTo(cx + half - sl - cr, r.top)
-      ..quadraticBezierTo(
-        cx + half - sl,
-        r.top,
-        cx + half - sl + sl * cr / tab,
-        r.top + cr,
-      )
-      ..lineTo(cx + half - sl * .45, edge - tab * .45)
-      ..quadraticBezierTo(cx + half, edge, cx + half + sh, edge)
-      ..lineTo(r.right - radius, edge)
-      ..quadraticBezierTo(r.right, edge, r.right, edge + radius)
-      ..lineTo(r.right, r.bottom - radius)
-      ..quadraticBezierTo(r.right, r.bottom, r.right - radius, r.bottom)
-      ..lineTo(r.left + radius, r.bottom)
-      ..quadraticBezierTo(r.left, r.bottom, r.left, r.bottom - radius)
-      ..lineTo(r.left, edge + radius)
-      ..quadraticBezierTo(r.left, edge, r.left + radius, edge)
-      ..close();
-    _paint
-      ..color = const Color(0xFFFFFFFF)
-      ..shader = ui.Gradient.linear(r.topCenter, r.bottomCenter, [
-        const Color(0xFF10273A),
-        const Color(0xFF0A1824),
-      ]);
-    c.drawPath(p, _paint);
-    _paint
-      ..shader = null
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = const Color(0xFF1B3E57);
-    c.drawPath(p, _paint);
-    _paint.style = PaintingStyle.fill;
+  // Exact NotchCanvasView path geometry, including the concave shoulders.
+  void _tab(
+    Path p,
+    double cx,
+    double width,
+    double depth,
+    double edge,
+    double sign,
+    double round,
+  ) {
+    final half = width / 2;
+    if (half < 1 || depth < .5) return;
+    final shoulder = math.min(14.0, depth * .85);
+    final slant = math.min(depth * .32, half * .3);
+    final corner = math.min(round, math.min(depth * .45, half * .4));
+    final ax = cx - half, tx = ax + slant, ty = edge + sign * depth;
+    final f = math.min(.45, shoulder / depth);
+    final px = ax + slant * f, py = edge + sign * depth * f;
+    final qx = tx - slant * corner / depth, qy = ty - sign * corner;
+    p
+      ..lineTo(ax - shoulder, edge)
+      ..quadraticBezierTo(ax, edge, px, py)
+      ..lineTo(qx, qy)
+      ..quadraticBezierTo(tx, ty, tx + corner, ty)
+      ..lineTo(2 * cx - tx - corner, ty)
+      ..quadraticBezierTo(2 * cx - tx, ty, 2 * cx - qx, qy)
+      ..lineTo(2 * cx - px, py)
+      ..quadraticBezierTo(2 * cx - ax, edge, 2 * cx - ax + shoulder, edge);
   }
 
-  void bowl(Canvas c, RpgLayout l, bool inventory) {
-    final dep = l.top + (inventory ? 78 : 53), bw = inventory ? 254.0 : 262.0;
+  void _corner(
+    Path p,
+    double x0,
+    double y0,
+    double cx,
+    double cy,
+    double x1,
+    double y1,
+  ) {
+    p.cubicTo(
+      x0 + (cx - x0) * .55,
+      y0 + (cy - y0) * .55,
+      x1 + (cx - x1) * .55,
+      y1 + (cy - y1) * .55,
+      x1,
+      y1,
+    );
+  }
+
+  void _notchStroke(
+    Canvas c,
+    Path path,
+    double cx,
+    double y,
+    double width,
+    double glow,
+    Color stroke,
+    double? shimmerTime,
+  ) {
+    _paint
+      ..shader = null
+      ..color = stroke
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    c.drawPath(path, _paint);
+    const tint = Color(0xFF2EA8FF);
+    final sweep = shimmerTime == null
+        ? 0.0
+        : math.sin(shimmerTime * .7) * math.max(width, 60) * .4;
+    final light = ui.Gradient.radial(
+      Offset(cx + sweep, y),
+      math.max(width * 1.25, 110),
+      [
+        Color.lerp(tint, const Color(0xFFFFFFFF), .55)!,
+        tint.withValues(alpha: .75),
+        tint.withValues(alpha: 0),
+      ],
+      [0, .45, 1],
+    );
+    _paint.shader = light;
+    if (glow > .01) {
+      _paint
+        ..blendMode = BlendMode.plus
+        ..color = Color.fromRGBO(255, 255, 255, glow * .8)
+        ..strokeWidth = 5
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+      c.drawPath(path, _paint);
+    }
+    _paint
+      ..blendMode = BlendMode.srcOver
+      ..maskFilter = null
+      ..strokeWidth = 1.3
+      ..color = Color.fromRGBO(255, 255, 255, (glow * 2.2).clamp(0.0, 1.0));
+    c.drawPath(path, _paint);
+    _paint
+      ..shader = null
+      ..style = PaintingStyle.fill
+      ..color = const Color(0xFFFFFFFF);
+  }
+
+  void panel(
+    Canvas c,
+    Rect rect, {
+    double tabWidth = 150,
+    double tab = 23,
+    double? depth,
+    double? center,
+    double radius = 18,
+    double glow = .07,
+    Color top = const Color(0xFF10273A),
+    Color bottom = const Color(0xFF0C1D2C),
+    Color stroke = const Color(0xFF16324A),
+    double? shimmerTime,
+  }) {
+    final d = depth ?? tab, left = rect.left + .75, right = rect.right - .75;
+    final edge = rect.top + tab, base = rect.bottom - .75;
+    final r = math.min(radius, math.min((right - left) / 2, (base - edge) / 2));
+    final minCenter = left + r + tabWidth / 2 + 14,
+        maxCenter = right - r - tabWidth / 2 - 14;
+    final cx = right - left < 2 * r + tabWidth + 28
+        ? rect.center.dx
+        : (center ?? rect.center.dx).clamp(minCenter, maxCenter);
     final p = Path()
-      ..moveTo(0, 0)
-      ..lineTo(l.w, 0)
-      ..lineTo(l.w, -8)
-      ..lineTo(l.w / 2 + bw / 2 + 24, -8)
-      ..cubicTo(
-        l.w / 2 + bw / 2 - 8,
-        dep,
-        l.w / 2 + bw / 2 - 35,
-        dep,
-        l.w / 2 + bw / 2 - 64,
-        dep,
-      )
-      ..lineTo(l.w / 2 - bw / 2 + 64, dep)
-      ..cubicTo(
-        l.w / 2 - bw / 2 + 35,
-        dep,
-        l.w / 2 - bw / 2 + 8,
-        dep,
-        l.w / 2 - bw / 2 - 24,
-        -8,
-      )
-      ..lineTo(0, -8)
+      ..moveTo(left, base - r)
+      ..lineTo(left, edge + r);
+    _corner(p, left, edge + r, left, edge, left + r, edge);
+    _tab(p, cx, tabWidth, d, edge, -1, 9);
+    p.lineTo(right - r, edge);
+    _corner(p, right - r, edge, right, edge, right, edge + r);
+    p.lineTo(right, base - r);
+    _corner(p, right, base - r, right, base, right - r, base);
+    p.lineTo(left + r, base);
+    _corner(p, left + r, base, left, base, left, base - r);
+    p.close();
+    _paint
+      ..color = const Color(0xFFFFFFFF)
+      ..shader = ui.Gradient.linear(Offset(0, edge - d), Offset(0, base), [
+        top,
+        bottom,
+      ]);
+    c.drawPath(p, _paint);
+    _notchStroke(c, p, cx, edge - d * .5, tabWidth, glow, stroke, shimmerTime);
+  }
+
+  void bowl(Canvas c, RpgLayout l, bool inventory, {double? shimmerTime}) {
+    final depth = l.top + (inventory ? 78 : 53),
+        width = inventory ? 254.0 : 262.0;
+    const edge = -8.0, top = Color(0xFF0A1825), bottom = Color(0xFF112739);
+    final line = Path()..moveTo(-4, edge);
+    _tab(line, l.w / 2, width, depth, edge, 1, 64);
+    line.lineTo(l.w + 4, edge);
+    final body = Path.from(line)
+      ..lineTo(l.w + 4, -4)
+      ..lineTo(-4, -4)
       ..close();
     _paint
       ..color = const Color(0xFFFFFFFF)
-      ..shader = ui.Gradient.linear(Offset.zero, Offset(0, dep), [
-        const Color(0xFF0A1825),
-        const Color(0xFF112739),
-      ]);
-    c.drawPath(p, _paint);
-    _paint.shader = null;
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(0, edge + depth),
+        [top.withValues(alpha: 0), top, bottom],
+        [0, .5, 1],
+      );
+    c.drawPath(body, _paint);
+    _notchStroke(
+      c,
+      line,
+      l.w / 2,
+      edge + depth,
+      width,
+      .05,
+      const Color(0xFF0F2334),
+      shimmerTime,
+    );
   }
 
   void backdrop(Canvas c, RpgLayout l, double time, bool calm) {
@@ -356,15 +584,6 @@ class RpgRenderer {
       );
     c.drawRect(rpgRect(0, 0, l.w, l.h), _paint);
     _paint.shader = null;
-    if (!calm)
-      for (var i = 0; i <= 28; i++) {
-        final x = i * 83.27 % l.w + math.sin(time * .4 + i) * 8;
-        final y = (i * 131.43 - time * (3 + i % 4)) % l.h;
-        _paint.color = const Color(
-          0xFF7FC8FF,
-        ).withValues(alpha: ((22 + 18 * math.sin(time + i)) / 255).clamp(0, 1));
-        c.drawCircle(Offset(x, y), i % 4 == 0 ? 1.4 : .7, _paint);
-      }
   }
 
   void aura(
@@ -413,47 +632,104 @@ class RpgRenderer {
     Canvas c,
     RpgPotion p,
     Rect r,
-    double time, {
-    double slosh = 0,
-    double aura = .65,
+    RpgLiquidState physics, {
     bool calm = false,
   }) {
-    final fit = math.min(r.width / 640, r.height / 768) * .9;
-    final ox = r.center.dx - 320 * fit,
+    final fit = math.min(r.width / 640, r.height / 768) * .9,
+        ox = r.center.dx - 320 * fit,
         oy = r.center.dy - 384 * fit,
         b = rpgBottleMeta[p.kind]!;
-    glow(
-      c,
-      r.center.dx,
-      oy + (b.full + b.empty) * 384 * fit,
-      math.max(4, r.width * .48),
-      p.tint,
-      aura * .28,
+    final shaders = _liquidPrograms.putIfAbsent(
+      physics,
+      () => RpgBottleShaders(resources, p),
     );
+    shaders.usePotion(resources, p);
+    final time = physics.time,
+        live = physics.animating && !calm,
+        shaderTime = live ? time : 0.0;
+    final left = b.left * 640,
+        right = b.right * 640,
+        span = right - left,
+        center = (left + right) / 2;
+    final base = (b.empty + (b.full - b.empty) * physics.levelNow) * 768;
+    final seed =
+        (p.kind == 'round' || p.kind == 'hex'
+            ? 30
+            : p.kind == 'cone'
+            ? 15
+            : p.kind == 'drop'
+            ? 79
+            : 33) /
+        97;
+    final rx = span / 2 * fit,
+        ry = (b.empty - b.full) * 384 * fit,
+        cx = center * fit + (r.width - 640 * fit) / 2,
+        cy = (b.full + b.empty) * 384 * fit + (r.height - 768 * fit) / 2;
+    final a = _auraUniforms;
+    a[0] = r.width;
+    a[1] = r.height;
+    a[2] = 1 / 3;
+    a[3] = cx;
+    a[4] = cy;
+    a[5] = math.max(rx, ry * .8);
+    a[6] = math.max(ry, rx * .8);
+    a[7] = cx;
+    a[8] = (b.empty * 768 + 18) * fit + (r.height - 768 * fit) / 2;
+    a[9] = rx;
+    a[10] = physics.auraNow;
+    a[11] = physics.glowNow;
+    a[12] = shaderTime;
+    a[13] = seed;
+    a[14] = p.tint.r;
+    a[15] = p.tint.g;
+    a[16] = p.tint.b;
+    a[17] = 1;
+    a[18] = (p.tint.r + p.base.r) / 2;
+    a[19] = (p.tint.g + p.base.g) / 2;
+    a[20] = (p.tint.b + p.base.b) / 2;
+    a[21] = 1;
+    for (var i = 0; i < 22; i++) {
+      shaders.aura.setFloat(i, a[i]);
+    }
+    c.save();
+    c.clipRect(r);
+    c.translate(r.left, r.top);
+    _paint
+      ..shader = shaders.aura
+      ..color = const Color(0xFFFFFFFF)
+      ..blendMode = BlendMode.srcOver;
+    c.drawRect(Offset.zero & r.size, _paint);
+    c.restore();
+    _paint.shader = null;
     c.save();
     c.translate(ox, oy);
     c.scale(fit);
-    final base = (b.empty + (b.full - b.empty) * p.fill) * 768;
-    final left = b.left * 640, span = (b.right - b.left) * 640;
     final x0 = math.max(1.0, left - span * .25),
-        width = math.min(639.0, left + span * 1.25) - x0;
-    final body = Path(), lens = Path(), rim = Path();
-    final points = List<Offset>.generate(36, (i) {
-      final x = x0 + width * i / 35;
-      final idle = calm
-          ? 0.0
-          : math.sin(time * 1.9 + i * .45) * 2.2 +
-                math.sin(time * 1.1 - i * .3) * 1.6;
-      return Offset(x, base + (x - 320) * slosh * .08 + idle);
-    });
+        width = math.min(right + span * .25, 639.0) - x0,
+        slope = math.tan(physics.tilt);
+    final body = _liquidBody..reset(),
+        lens = _liquidLens..reset(),
+        rim = _liquidRim..reset();
     for (var i = 0; i < 36; i++) {
-      final v = points[i];
-      for (final path in [body, lens, rim]) {
-        if (i == 0) {
-          path.moveTo(v.dx, v.dy);
-        } else {
-          path.lineTo(v.dx, v.dy);
-        }
+      final x = x0 + width * i / 35,
+          idle = live
+              ? math.sin(time * 1.9 + i * .45) * 2.2 +
+                    math.sin(time * 1.1 - i * .3) * 1.6
+              : 0;
+      final y = (base + (x - center) * slope + physics.heights[i] + idle).clamp(
+        8.0,
+        760.0,
+      );
+      _liquidPoints[i * 2] = x;
+      _liquidPoints[i * 2 + 1] = y;
+      if (i == 0) {
+        body.moveTo(x, y);
+        lens.moveTo(x, y);
+        rim.moveTo(x, y);
+      } else {
+        body.lineTo(x, y);
+        lens.lineTo(x, y);
+        rim.lineTo(x, y);
       }
     }
     body
@@ -463,104 +739,221 @@ class RpgRenderer {
     for (var i = 35; i >= 0; i--) {
       final u = i / 35 * 2 - 1;
       lens.lineTo(
-        points[i].dx,
-        points[i].dy - span * .09 * math.sqrt(math.max(0, 1 - u * u * .45)),
+        _liquidPoints[i * 2],
+        _liquidPoints[i * 2 + 1] -
+            span * .09 * math.sqrt(math.max(0, 1 - u * u * .45)),
       );
     }
     lens.close();
-    c.saveLayer(rpgRect(0, 0, 640, 768), Paint());
-    final shaders = bottles[p.id]!;
+    c.saveLayer(const Rect.fromLTWH(0, 0, 640, 768), _layerPaint);
+    final v = _liquidUniforms;
+    v[0] = v[1] = 0;
+    v[2] = 640;
+    v[3] = 768;
+    v[4] = shaderTime;
+    v[5] = p.tint.r;
+    v[6] = p.tint.g;
+    v[7] = p.tint.b;
+    v[8] = 1;
+    v[9] = p.base.r;
+    v[10] = p.base.g;
+    v[11] = p.base.b;
+    v[12] = 1;
+    v[13] = center;
+    v[14] = base;
+    v[15] = slope;
+    v[16] = span;
+    v[17] = b.empty * 768;
+    v[18] = (physics.tiltSpeed.abs() * .5 + physics.tilt.abs() * 1.5).clamp(
+      0.0,
+      1.0,
+    );
+    v[19] = seed;
+    v[20] = (physics.glowNow + .35).clamp(0.0, 1.2);
     for (var layer = 0; layer < 2; layer++) {
       final shader = layer == 0 ? shaders.body : shaders.lens;
-      final floats = [
-        0.0,
-        0.0,
-        640.0,
-        768.0,
-        calm ? 0.0 : time,
+      v[21] = layer.toDouble();
+      for (var i = 0; i < 22; i++) {
+        shader.setFloat(i, v[i]);
+      }
+      _paint
+        ..shader = shader
+        ..color = const Color(0xFFFFFFFF);
+      c.drawPath(layer == 0 ? body : lens, _paint);
+    }
+    _paint.shader = null;
+    final floor = b.empty * 768, depth = math.max(floor - base, 40.0);
+    for (var i = 0; i < physics.bubbles.length; i++) {
+      final q = physics.bubbles[i],
+          rise = (q.y / depth).clamp(0.0, 1.0),
+          radius = q.radius * math.min(1.0, q.age / .2) * (.8 + .35 * rise);
+      if (radius < .5) continue;
+      final x =
+              center +
+              q.x * span * .3 +
+              math.sin(time * 2.6 + q.phase) * (2 + 7 * rise),
+          y = floor - q.y,
+          cache = shaders.bubbles[i];
+      cache[0].setRgb(
         p.tint.r,
         p.tint.g,
         p.tint.b,
-        p.tint.a,
-        p.base.r,
-        p.base.g,
-        p.base.b,
-        p.base.a,
-        320.0,
-        base,
-        slosh * .08,
-        span,
-        b.empty * 768,
-        slosh.abs().clamp(0.0, 1.0),
-        rpgPotions.indexOf(p) / 5,
-        1.0,
-        layer.toDouble(),
-      ];
-      for (var i = 0; i < floats.length; i++) {
-        shader.setFloat(i, floats[i]);
-      }
+        x,
+        y,
+        radius,
+        .04,
+        .6,
+        middle: .6,
+        b: .1,
+        whiteB: .6,
+        middle2: .86,
+        c: .42,
+        whiteC: 1,
+        d: 0,
+        whiteD: 1,
+      );
       _paint
+        ..shader = cache[0].shader
         ..color = const Color(0xFFFFFFFF)
-        ..shader = shader;
-      c.drawPath(layer == 0 ? body : lens, _paint);
+        ..blendMode = BlendMode.plus
+        ..style = PaintingStyle.fill;
+      c.drawCircle(Offset(x, y), radius, _paint);
+      cache[1].setRgb(
+        p.tint.r,
+        p.tint.g,
+        p.tint.b,
+        x,
+        y + radius * .42,
+        radius * .55,
+        .3,
+        .7,
+      );
+      _paint.shader = cache[1].shader;
+      c.drawCircle(Offset(x, y + radius * .42), radius * .55, _paint);
+      final px = x - radius * .36, py = y - radius * .38;
+      cache[2].setRgb(
+        p.tint.r,
+        p.tint.g,
+        p.tint.b,
+        px,
+        py,
+        radius * .34,
+        .95,
+        1,
+        whiteB: 1,
+      );
+      _paint.shader = cache[2].shader;
+      c.drawCircle(Offset(px, py), radius * .34, _paint);
     }
     _paint
       ..shader = null
-      ..color = const Color(0xB4F5F5FF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6;
-    c.drawPath(rim, _paint);
-    _paint.style = PaintingStyle.fill;
-    if (!calm)
-      for (var i = 0; i <= 6; i++) {
-        final rise =
-            (time * (16 + i * 2) + i * 37) % math.max(40, b.empty * 768 - base);
-        final bx =
-            320 + math.sin(i * 9.3) * span * .27 + math.sin(time * 2.6 + i) * 5;
-        _paint
-          ..color = const Color(0x5FFFFFFF)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2;
-        c.drawCircle(Offset(bx, b.empty * 768 - rise), 2.0 + i % 3, _paint);
-        _paint.style = PaintingStyle.fill;
-      }
-    final mask = resources.images['potions/${p.kind}-mask.png']!;
+      ..blendMode = BlendMode.plus
+      ..style = PaintingStyle.stroke;
+    for (final pop in physics.pops) {
+      final ease = 1 - (1 - pop.t) * (1 - pop.t);
+      _paint
+        ..strokeWidth = 1.8 * (1 - pop.t) + .5
+        ..color = Color.lerp(
+          p.tint,
+          const Color(0xFFFFFFFF),
+          .6,
+        )!.withValues(alpha: .42 * (1 - pop.t) * (1 - pop.t));
+      c.save();
+      c.translate(pop.x, pop.y);
+      c.scale(1, .4);
+      c.drawCircle(Offset.zero, pop.radius * (1 + 2.2 * ease), _paint);
+      c.restore();
+    }
     _paint
-      ..shader = null
-      ..color = const Color(0xFFFFFFFF)
-      ..blendMode = BlendMode.dstIn;
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..color = Color.lerp(
+        Color.lerp(p.tint, const Color(0xFFFFFFFF), .42)!,
+        const Color(0xFFFFFFFF),
+        .55,
+      )!.withValues(alpha: .8);
+    c.drawPath(rim, _paint);
+    _paint
+      ..style = PaintingStyle.fill
+      ..blendMode = BlendMode.dstIn
+      ..color = const Color(0xFFFFFFFF);
     c.drawImageRect(
-      mask,
-      rpgRect(0, 0, 640, 768),
-      rpgRect(0, 0, 640, 768),
+      resources.images['potions/${p.kind}-mask.png']!,
+      const Rect.fromLTWH(0, 0, 640, 768),
+      const Rect.fromLTWH(0, 0, 640, 768),
       _paint,
     );
     _paint.blendMode = BlendMode.srcOver;
     c.restore();
-    final floats = [
-      0.0,
-      0.0,
-      640.0,
-      768.0,
-      320.0,
-      base,
-      slosh * .08,
-      span,
-      b.top * 768,
-    ];
-    for (var i = 0; i < floats.length; i++) {
-      shaders.glass.setFloat(i, floats[i]);
+    final g = _glassUniforms;
+    g[0] = g[1] = 0;
+    g[2] = 640;
+    g[3] = 768;
+    g[4] = center;
+    g[5] = base;
+    g[6] = slope;
+    g[7] = span;
+    g[8] = b.top * 768;
+    for (var i = 0; i < 9; i++) {
+      shaders.glass.setFloat(i, g[i]);
     }
     _paint
       ..shader = shaders.glass
       ..color = const Color(0xFFFFFFFF);
-    c.drawRect(rpgRect(0, 0, 640, 768), _paint);
+    c.drawRect(const Rect.fromLTWH(0, 0, 640, 768), _paint);
     _paint.shader = null;
-    art(c, 'potions/${p.kind}-glass.png', rpgRect(0, 0, 640, 768));
+    art(c, 'potions/${p.kind}-glass.png', const Rect.fromLTWH(0, 0, 640, 768));
+    for (final glint in physics.glints) {
+      final life = glint.t / .9,
+          s = math.sin(life * math.pi),
+          size = 28 * s,
+          x = left + glint.x * span,
+          y = (b.full + (b.empty - b.full) * glint.y) * 768;
+      final path = _glintPath..reset();
+      path
+        ..moveTo(x, y - size)
+        ..quadraticBezierTo(x, y, x + size * .3, y)
+        ..quadraticBezierTo(x, y, x, y + size)
+        ..quadraticBezierTo(x, y, x - size * .3, y)
+        ..quadraticBezierTo(x, y, x, y - size)
+        ..close();
+      _paint
+        ..shader = null
+        ..blendMode = BlendMode.plus
+        ..color = Color.fromRGBO(255, 255, 255, .9 * s);
+      c.save();
+      c.translate(x, y);
+      c.rotate(life * 40 * math.pi / 180);
+      c.translate(-x, -y);
+      c.drawPath(path, _paint);
+      c.restore();
+    }
+    _paint
+      ..blendMode = BlendMode.srcOver
+      ..shader = null
+      ..color = const Color(0xFFFFFFFF);
     c.restore();
   }
 
+  void magic(
+    Canvas c,
+    RpgEngine e,
+    String key, {
+    double rays = 1,
+    bool fade = false,
+  }) {
+    _magicPainter.draw(
+      c,
+      key,
+      _native.magic(key),
+      _native.magicOptions(key),
+      rays: rays,
+      fade: fade,
+    );
+  }
+
   void draw(Canvas c, RpgEngine e) {
+    _native.sync(e);
     final l = e.layout,
         t = e.now,
         screen = rpgRect(0, 0, e.layout.w, e.layout.h);
@@ -588,12 +981,11 @@ class RpgRenderer {
         c,
         rpgPotions[e.flight!],
         e.flightRect!,
-        e.artTime(t),
-        slosh: e.wobble,
-        aura: .9,
+        _native.liquid('flyer'),
         calm: e.reduced,
       );
     }
+    magic(c, e, 'arrival');
   }
 
   /// Literal StageFX meter: recessed SDF track, travelling stripes/current,
@@ -733,20 +1125,29 @@ class RpgRenderer {
 
   void chapter(Canvas c, RpgEngine e) {
     final l = e.layout, t = e.now;
-    bowl(c, l, false);
+    bowl(c, l, false, shimmerTime: e.reduced || e.modal ? null : e.artTime(t));
     iconButton(c, 8, l.top - 6, '\ue04c');
     iconButton(c, l.w - 52, l.top - 6, '\ue465');
-    glow(c, l.w / 2, l.top + 16, 100, const Color(0xFF5CB8FF), .09);
-    art(c, 'icons3d/bolt.png', rpgRect(l.w / 2 - 70, l.top + 1, 30, 30));
-    text(c, 'Level:', l.w / 2 - 7, l.top + 16, size: 18, bold: true);
+    magic(c, e, 'chapterHeader', rays: 0, fade: true);
+    final levelWidth = textWidth('Level:', 18, bold: true);
+    final levelLeft = l.w / 2 - (30 + 8 + levelWidth + 8 + 11) / 2;
+    art(c, 'icons3d/bolt.png', rpgRect(levelLeft, l.top + 1, 30, 30));
     text(
       c,
-      '4',
-      l.w / 2 + 36,
+      'Level:',
+      levelLeft + 38,
       l.top + 16,
       size: 18,
-      color: const Color(0xFF2EA8FF),
       bold: true,
+      align: TextAlign.left,
+    );
+    odometer(
+      c,
+      '4',
+      levelLeft + 38 + levelWidth + 8 + 5.5,
+      l.top + 16,
+      18,
+      const Color(0xFF2EA8FF),
     );
     final xp = rpgRect(16, l.top + 73, l.w - 32, 24);
     meter(c, xp, e);
@@ -763,16 +1164,20 @@ class RpgRenderer {
         const Color(0xFF17354D),
       );
       art(c, 'icons3d/${icons[i]}.png', rpgRect(x - 1, l.top + 121, 34, 34));
-      text(
+      odometer(
         c,
         rpgChoices[e.choice].stats[i],
-        x + 34 + (chipW - 42) / 2,
+        x + (chipW + 24) / 2,
         l.top + 138,
-        size: 13,
-        bold: true,
+        13,
+        _text,
       );
     }
-    panel(c, l.chapterCard);
+    panel(
+      c,
+      l.chapterCard,
+      shimmerTime: e.reduced || e.modal ? null : e.artTime(t),
+    );
     aura(
       c,
       rpgRect(15, l.chapterCard.top + 24, l.w - 30, 174),
@@ -792,22 +1197,23 @@ class RpgRenderer {
           ? 0
           : math.exp(-(t - e.choiceAt) * 2.4),
     );
-    text(c, 'CHAPTER 3', l.w / 2, l.chapterCard.top + 15, size: 13, bold: true);
-    const quote = [
-      '“The magical seal hums beneath',
-      'your hand. It could be broken —',
-      'but at a cost.”',
-    ];
-    for (var i = 0; i < quote.length; i++) {
-      text(
-        c,
-        quote[i],
-        l.w / 2,
-        l.chapterCard.top + 88 + i * 22,
-        size: 16,
-        color: const Color(0xFFE3EEF6),
-      );
-    }
+    text(
+      c,
+      'CHAPTER 3',
+      l.w / 2,
+      l.chapterCard.top + 15.5,
+      size: 13,
+      bold: true,
+    );
+    quote(
+      c,
+      Rect.fromLTRB(
+        l.chapterCard.left + 52,
+        l.chapterCard.top + 35,
+        l.chapterCard.right - 52,
+        l.chapterCard.bottom - 14,
+      ),
+    );
     final selected = Rect.lerp(
       l.choice(e.oldChoice),
       l.choice(e.choice),
@@ -821,16 +1227,7 @@ class RpgRenderer {
       const Color(0xFF2EA8FF),
       .2,
     );
-    fill(c, selected, _azure, 12, const Color(0x669EDCFF));
-    if (!e.reduced)
-      burst(
-        c,
-        l.choice(e.choice).right - 30,
-        l.choice(e.choice).center.dy,
-        t - e.choiceAt - .2,
-        const Color(0xFF8FD8FF),
-        .24,
-      );
+    fill(c, selected, _azure, 12, const Color(0x669EDCFF), null, true);
     aura(
       c,
       selected,
@@ -863,6 +1260,7 @@ class RpgRenderer {
         bold: true,
       );
     }
+    magic(c, e, 'strike');
     for (var i = 0; i < 3; i++) {
       final r = l.slot(i);
       fill(
@@ -892,24 +1290,13 @@ class RpgRenderer {
         glyph(c, '\ue141', r.center.dx, r.center.dy, 24);
     }
     final equipped = e.equipped;
-    if (equipped != null && !(e.modal && e.flight == equipped))
+    if (equipped != null && !(e.modal && e.lifted == equipped))
       potion(
         c,
         rpgPotions[equipped],
         l.slotBottle,
-        e.artTime(t),
-        slosh: e.wobble,
-        aura: .45,
+        _native.liquid('slot'),
         calm: e.reduced,
-      );
-    if (!e.reduced)
-      burst(
-        c,
-        l.slot(1).center.dx,
-        l.slot(1).center.dy,
-        t - e.arrivalAt,
-        const Color(0xFF8FD8FF),
-        .42,
       );
     tabs(c, e);
   }
@@ -920,15 +1307,28 @@ class RpgRenderer {
     panel(
       c,
       rpgRect(0, y, l.w, l.bottom + 42),
-      tabWidth: edge ? 1 : 92,
-      tab: edge ? .1 : 15,
+      tabWidth: 92,
+      tab: 15,
+      depth: edge ? 0 : 15,
+      center: cx,
       radius: 26,
+      glow: .1,
+      top: const Color(0xFF0C1E2D),
+      bottom: const Color(0xFF07111A),
+      stroke: const Color(0xFF122C40),
     );
-    fill(c, rpgRect(cx - 35, y + (edge ? 18 : 3), 70, edge ? 48 : 63), [
-      const Color(0xFF1E4A6C),
-      const Color(0xFF12324B),
-      const Color(0x000B1E2E),
-    ], 18);
+    fill(
+      c,
+      rpgRect(cx - 35, y + (edge ? 18 : 3), 70, edge ? 48 : 63),
+      [
+        const Color(0xFF1E4A6C),
+        const Color(0xFF12324B),
+        const Color(0x000B1E2E),
+      ],
+      18,
+      null,
+      const [0, .55, 1],
+    );
     const names = ['you', 'talents', 'history', 'voyage', 'diary'];
     for (var i = 0; i < 5; i++) {
       final x = 8 + column * (i + .5), name = names[i];
@@ -951,8 +1351,9 @@ class RpgRenderer {
 
   void inventory(Canvas c, RpgEngine e) {
     final l = e.layout, t = e.now;
-    bowl(c, l, true);
-    glow(c, l.w / 2, l.top + 25, 100, const Color(0xFF6CC4FF), .09);
+    magic(c, e, 'inventoryAir');
+    bowl(c, l, true, shimmerTime: e.reduced || e.modal ? null : e.artTime(t));
+    magic(c, e, 'inventoryHeader', rays: 0, fade: true);
     text(c, 'INVENTORY', l.w / 2, l.top + 30, size: 15, bold: true);
     iconButton(c, 8, l.top + 8, '\ue04c');
     iconButton(c, l.w - 52, l.top + 8, '\ue465');
@@ -979,37 +1380,56 @@ class RpgRenderer {
         14,
         e.equipped == i ? const Color(0x883FB6FF) : const Color(0xFF142D41),
       );
-      if (!(e.modal && e.flight == i))
+      if (!(e.modal && e.lifted == i))
         potion(
           c,
           p,
-          rpgBottleRect(r.left, r.top, r.width, r.height - 44),
-          e.artTime(t),
-          slosh: e.wobble * (i.isEven ? 1 : -1),
-          aura: .85,
+          rpgRect(r.left + 2, r.top + 1, l.inventoryWidth - 2, r.height - 44),
+          _native.liquid('inventory$i'),
           calm: e.reduced,
         );
+      final quantity = 'x ${p.qty}',
+          nameWidth = textWidth(p.name, 13, bold: true);
+      final quantityWidth = textWidth(quantity, 13, bold: true);
+      final nameLeft = r.center.dx - (nameWidth + 4 + quantityWidth) / 2;
       text(
         c,
         p.name,
-        r.center.dx - 12,
-        r.bottom - 40,
-        size: p.name.length > 15 ? 12 : 13,
+        nameLeft,
+        r.bottom - 39,
+        size: 13,
         bold: true,
+        align: TextAlign.left,
       );
       text(
         c,
-        'x ${p.qty}',
-        r.right - 18,
-        r.bottom - 40,
+        quantity,
+        nameLeft + nameWidth + 4,
+        r.bottom - 39,
         size: 13,
         color: _gold,
         bold: true,
+        align: TextAlign.left,
       );
-      text(c, p.effect, r.center.dx, r.bottom - 22, size: 10, color: _muted);
+      paragraph(
+        c,
+        p.effect,
+        rpgRect(r.left + 5, r.bottom - 27, r.width - 12, 20),
+        10,
+        _muted,
+        maxLines: 1,
+      );
       if (e.equipped == i) {
-        fill(c, rpgRect(r.right - 30, r.top + 8, 22, 22), _azure, 11);
-        glyph(c, '\ue070', r.right - 19, r.top + 19, 13);
+        fill(
+          c,
+          rpgRect(r.right - 31, r.top + 9, 22, 22),
+          _azure,
+          11,
+          null,
+          null,
+          true,
+        );
+        glyph(c, '\ue070', r.right - 20, r.top + 20, 13);
       }
     }
   }
@@ -1020,22 +1440,13 @@ class RpgRenderer {
       ..shader = null
       ..color = const Color(0xFF020A12).withValues(alpha: .38 * amount);
     c.drawRect(rpgRect(0, 0, l.w, l.h), _paint);
+    magic(c, e, 'modal');
     _group(c, rpgRect(0, 0, l.w, l.h), amount, () {
       final s = .94 + .06 * amount;
       c.save();
       c.translate(l.w / 2, l.h / 2);
       c.scale(s);
       c.translate(-l.w / 2, -l.h / 2 + (1 - amount) * 36);
-      glow(c, l.w / 2, l.modalTop + 4, 170, rpgPotions[e.index].tint, .18);
-      if (!e.reduced && e.pending == e.index)
-        burst(
-          c,
-          l.modalBottle.center.dx,
-          l.modalBottle.top + l.modalBottle.height * .55,
-          t - e.sloshAt,
-          rpgPotions[e.index].tint,
-          .55,
-        );
       panel(
         c,
         l.modalPanel,
@@ -1044,6 +1455,11 @@ class RpgRenderer {
             : 36 + 104 * smoothstep((t - e.openAt - .22) / .3),
         tab: 28,
         radius: 24,
+        glow: .5,
+        top: const Color(0xFF0F2435),
+        bottom: const Color(0xFF0A1824),
+        stroke: const Color(0xFF1B3E57),
+        shimmerTime: e.reduced || e.closing ? null : e.artTime(t),
       );
       text(c, 'Potions', l.w / 2, l.modalTop + 16, size: 15, bold: true);
       c.save();
@@ -1082,7 +1498,7 @@ class RpgRenderer {
             18,
             e.pending == i ? const Color(0x995CC4FF) : const Color(0xFF1A3A52),
           );
-          final well = rpgRect(r.left + 6, r.top + 6, r.width - 12, 156);
+          final well = rpgRect(r.left + 7, r.top + 7, r.width - 12, 156);
           fill(c, well, [const Color(0xFF0A1724), const Color(0xFF0C1D2C)], 13);
           if (!(e.flight == i && (e.closing || t - e.openAt < .76))) {
             c.save();
@@ -1092,77 +1508,60 @@ class RpgRenderer {
             potion(
               c,
               p,
-              rpgBottleRect(
-                r.left - signed.clamp(-1.4, 1.4) * 18,
-                r.top + 84 - 187 * .56,
-                r.width,
+              rpgRect(
+                well.left - signed.clamp(-1.4, 1.4) * 18,
+                r.top - 20,
+                well.width,
                 187,
               ),
-              e.artTime(t),
-              slosh: e.wobble,
-              aura: i == e.index ? 1 : .5,
+              _native.liquid('modal$i'),
               calm: e.reduced,
             );
             c.restore();
           }
-          text(c, p.name, r.center.dx, r.top + 181, size: 15, bold: true);
-          final sentences = p.desc.split('\n');
-          for (var j = 0; j < sentences.length; j++) {
-            final sentence = sentences[j];
-            if (sentence.length > 36) {
-              final split = sentence.lastIndexOf(' ');
-              text(
-                c,
-                sentence.substring(0, split),
-                r.center.dx,
-                r.top + 203,
-                size: 10.5,
-                color: _muted,
-              );
-              text(
-                c,
-                sentence.substring(split + 1),
-                r.center.dx,
-                r.top + 217,
-                size: 10.5,
-                color: _muted,
-              );
-            } else {
-              text(
-                c,
-                sentence,
-                r.center.dx,
-                r.top + 203 + j * 14,
-                size: 11,
-                color: _muted,
-              );
-            }
-          }
+          paragraph(
+            c,
+            p.name,
+            rpgRect(r.left + 13, r.top + 172, r.width - 26, 20),
+            15,
+            _text,
+            bold: true,
+            maxLines: 1,
+          );
+          paragraph(
+            c,
+            p.desc,
+            rpgRect(r.left + 15, r.top + 194, r.width - 30, 30),
+            11,
+            _muted,
+          );
           final stats = [
             ('orb-attack', 'Attack', p.attack),
             ('orb-defense', 'Defense', p.defense),
             ('orb-magic', 'Magic', p.magic),
           ];
           for (var k = 0; k < 3; k++) {
-            final v = stats[k], x = r.center.dx - 58, y = r.top + 243 + k * 27;
+            final v = stats[k], x = r.center.dx - 58, y = r.top + 232 + k * 27;
             art(c, 'icons3d/${v.$1}.png', rpgRect(x, y, 22, 22));
             text(c, v.$2, x + 28, y + 11, size: 13, align: TextAlign.left);
             text(
               c,
               '+ ${v.$3}',
-              x + 102,
+              x + 28 + textWidth(v.$2, 13) + 6,
               y + 11,
               size: 13,
               color: _gold,
               bold: true,
+              align: TextAlign.left,
             );
           }
           button(
             c,
-            rpgRect(r.left + 12, r.bottom - 52, r.width - 24, 40),
-            e.pending == i ? '×  UnEquip Item' : '✓  Equip Item',
+            rpgRect(r.left + 13, r.bottom - 53, r.width - 26, 40),
+            e.pending == i ? 'UnEquip Item' : 'Equip Item',
             tone: e.pending == i ? 'ember' : 'azure',
             size: 14,
+            icon: e.pending == i ? '\ue1b2' : '\ue070',
           );
           c.restore();
         });
@@ -1177,6 +1576,7 @@ class RpgRenderer {
         rpgRect(42 + cancel, by, available - cancel - 12, 52),
         'Save Changes',
       );
+      magic(c, e, 'flash');
       c.restore();
     });
     iconButton(c, l.w - 54, l.top + 2, '\ue1b2', false);

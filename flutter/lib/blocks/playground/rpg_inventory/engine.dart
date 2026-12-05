@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../shared/paint_kit.dart' show smoothstep, spring;
 import 'model.dart';
+import 'native_physics.dart';
 
 class RpgTarget {
   const RpgTarget(this.label, this.rect, [this.action]);
@@ -41,12 +42,93 @@ class RpgEngine extends ChangeNotifier {
   RpgEngine({this.onLand});
   final VoidCallback? onLand;
   final controls = ValueNotifier<int>(0);
+  int visualEpoch = 0,
+      inventoryGeneration = 0,
+      modalGeneration = 0,
+      slotGeneration = 0;
+  double visualResetAt = 0, inventoryAt = 0;
+  bool touring = false;
+  double get tourOrigin => _demoOrigin;
+  final liquidCommands = <RpgLiquidCommand>[];
+  final magicCommands = <RpgMagicCommand>[];
+  final modalSelections = <RpgTimedIndex>[];
+  void _liquid(
+    String scope,
+    int item,
+    double at,
+    double force, {
+    int? generation,
+    double? velocity,
+  }) {
+    final command = RpgLiquidCommand(
+      scope,
+      generation ??
+          (scope == 'modal'
+              ? modalGeneration
+              : scope == 'inventory'
+              ? inventoryGeneration
+              : slotGeneration),
+      item,
+      at,
+      force: force,
+      velocity: velocity,
+    );
+    var i = liquidCommands.length;
+    while (i > 0 && liquidCommands[i - 1].at > at) {
+      i--;
+    }
+    liquidCommands.insert(i, command);
+  }
+
+  void _magic(
+    String field,
+    double at,
+    double x,
+    double y,
+    double power,
+    Color color,
+  ) {
+    final command = RpgMagicCommand(field, at, x, y, power, [
+      color.r,
+      color.g,
+      color.b,
+    ]);
+    var i = magicCommands.length;
+    while (i > 0 && magicCommands[i - 1].at > at) {
+      i--;
+    }
+    magicCommands.insert(i, command);
+  }
+
+  void openInventory() {
+    if (inventory) return;
+    inventory = true;
+    inventoryGeneration++;
+    inventoryAt = now;
+    tab = 0;
+    final ids = order;
+    for (var i = 0; i < 5; i++) {
+      _liquid('inventory', ids[i], now + .42 + i * .055, i.isOdd ? -1.8 : 1.8);
+    }
+  }
+
+  void closeInventory() {
+    inventory = false;
+    tab = 2;
+  }
+
+  void setLiquidVelocity(double value) {
+    for (var i = 0; i < 5; i++) {
+      _liquid('modal', i, now, 0, velocity: value);
+    }
+  }
+
   RpgLayout layout = RpgLayout(402, 874, 44, 34);
   double now = 0, choiceAt = -10, carouselAt = -10, openAt = 0, closeAt = 0;
   double sortAt = -10, arrivalAt = -10, slosh = 0, sloshAt = -10, drag = 0;
   bool inventory = false, sorted = false, modal = false, closing = false;
   bool reduced = false, held = false;
-  int? equipped = 0, pending, flight;
+  int? equipped = 0, pending, flight, lifted;
   int choice = 2, oldChoice = 2, tab = 2, index = 0, oldIndex = 0;
   Rect? flightFrom, flightTo;
   List<int> oldOrder = [0, 1, 2, 3, 4];
@@ -93,6 +175,8 @@ class RpgEngine extends ChangeNotifier {
     if (reduced == value) return;
     reduced = value;
     if (value) {
+      liquidCommands.removeWhere((event) => event.at > now);
+      magicCommands.removeWhere((event) => event.at > now);
       final queued = _queuedClose;
       if (queued != null) {
         _queuedClose = null;
@@ -158,12 +242,30 @@ class RpgEngine extends ChangeNotifier {
     oldChoice = choice;
     choice = i;
     choiceAt = now;
+    final r = layout.choice(i);
+    _magic(
+      'strike',
+      now + .2,
+      r.right - 30,
+      r.center.dy,
+      .24,
+      const Color(0xFF8FD8FF),
+    );
     _land();
   }
 
   void sort() {
     oldOrder = order;
     sorted = !sorted;
+    final next = order;
+    for (var i = 0; i < 5; i++) {
+      final id = next[i],
+          a = layout.inventoryCard(oldOrder.indexOf(next[i])),
+          b = layout.inventoryCard(i);
+      final dx = b.left - a.left + (b.top - a.top) * .3;
+      if (dx.abs() > 1)
+        _liquid('inventory', id, now, (dx / 45).clamp(-4.0, 4.0));
+    }
     sortAt = now;
     sloshAt = now;
     slosh = 3;
@@ -175,6 +277,7 @@ class RpgEngine extends ChangeNotifier {
     oldIndex = index;
     index = i;
     carouselAt = now;
+    modalSelections.add(RpgTimedIndex(now, i));
     sloshAt = now;
     slosh = i > oldIndex ? -2.6 : 2.6;
     _land();
@@ -187,11 +290,17 @@ class RpgEngine extends ChangeNotifier {
       : null;
   void open(int? i) {
     modal = true;
+    lifted = i;
     closing = false;
     index = i ?? 0;
     oldIndex = index;
     pending = equipped;
     openAt = now;
+    modalGeneration++;
+    modalSelections.clear();
+    modalSelections.add(RpgTimedIndex(now, index));
+    _liquid('flyerOpen', index, now, -2.6, generation: modalGeneration);
+    _liquid('modal', index, now + .76, 1.8);
     flight = reduced || i == null || _origin(i) == null ? null : i;
     flightFrom = flight == null ? null : _origin(flight!);
     flightTo = layout.modalBottle;
@@ -203,6 +312,18 @@ class RpgEngine extends ChangeNotifier {
     pending = pending == index ? null : index;
     slosh = pending == index ? 2.2 : -2.2;
     sloshAt = now;
+    _liquid('modal', index, now, slosh);
+    if (pending == index) {
+      final b = layout.modalBottle;
+      _magic(
+        'flash',
+        now,
+        b.center.dx,
+        b.top + b.height * .55,
+        .55,
+        rpgPotions[index].tint,
+      );
+    }
     _land();
   }
 
@@ -220,6 +341,7 @@ class RpgEngine extends ChangeNotifier {
       return;
     }
     if (commit) {
+      if (pending == null && equipped != null) slotGeneration++;
       equipped = pending;
       _land();
     }
@@ -230,6 +352,9 @@ class RpgEngine extends ChangeNotifier {
     closing = true;
     closeAt = now;
     flight = target;
+    lifted = target;
+    if (target != null)
+      _liquid('flyerClose', target, now, 2.4, generation: modalGeneration);
     flightFrom = layout.modalBottle;
     flightTo = target == null
         ? null
@@ -244,10 +369,18 @@ class RpgEngine extends ChangeNotifier {
     modal = false;
     closing = false;
     flight = null;
+    lifted = null;
     _queuedClose = null;
   }
 
   void reset() {
+    visualEpoch++;
+    visualResetAt = now;
+    liquidCommands.clear();
+    magicCommands.clear();
+    modalSelections.clear();
+    inventoryGeneration = modalGeneration = slotGeneration = 0;
+    inventoryAt = now;
     inventory = false;
     sorted = false;
     equipped = 0;
@@ -276,12 +409,30 @@ class RpgEngine extends ChangeNotifier {
       dirty = true;
     }
     if (modal && closing && now - closeAt > (reduced ? .12 : .74)) {
+      final landed = flight, dest = flightTo;
+      if (landed != null && dest != null) {
+        _liquid(
+          inventory ? 'inventory' : 'slot',
+          landed,
+          now,
+          inventory ? 2.6 : 2.8,
+        );
+        _magic(
+          'arrival',
+          now,
+          dest.center.dx,
+          dest.top + dest.height * .6,
+          inventory ? .5 : .6,
+          rpgPotions[landed].tint,
+        );
+      }
       _clearModal();
       arrivalAt = sloshAt = now;
       slosh = 2.8;
       _land();
       dirty = true;
     }
+    touring = autoPlay && !_manual && !reduced;
     if (autoPlay && !reduced) {
       if (_manual && (held || now - _lastTouch < 2)) {
         changed(semantics: dirty);
@@ -349,10 +500,7 @@ class RpgEngine extends ChangeNotifier {
             equipped = 0;
             if (!modal) open(2);
             goTo(2);
-            pending = 2;
-            slosh = 2.2;
-            sloshAt = now;
-            _land();
+            if (pending != 2) toggle();
           case 5:
             inventory = false;
             if (!modal) open(2);
@@ -361,30 +509,30 @@ class RpgEngine extends ChangeNotifier {
             close(true);
           case 6:
             _clearModal();
-            inventory = true;
+            openInventory();
             sorted = false;
             equipped = 2;
             tab = 0;
           case 7:
             _clearModal();
-            inventory = true;
+            openInventory();
             equipped = 2;
             sorted = false;
             sort();
           case 8:
-            inventory = true;
+            openInventory();
             equipped = 2;
             sorted = true;
             open(2);
           case 9:
-            inventory = true;
+            openInventory();
             equipped = 2;
             sorted = true;
             if (!modal) open(2);
             goTo(3);
             pending = 2;
           case 10:
-            inventory = true;
+            openInventory();
             equipped = 2;
             sorted = true;
             if (!modal) open(3);
@@ -453,7 +601,7 @@ class RpgEngine extends ChangeNotifier {
         ),
         RpgTarget(
           'Attack +${p.attack}, Defense +${p.defense}, Magic +${p.magic}',
-          rpgRect(r.left + 12, r.top + 243, r.width - 24, 76),
+          rpgRect(r.left + 12, r.top + 233, r.width - 26, 76),
         ),
       ];
     }
@@ -532,10 +680,7 @@ class RpgEngine extends ChangeNotifier {
         () => close(true),
       );
     } else if (inventory) {
-      add('Back to chapter', rpgRect(8, l.top + 8, 44, 44), () {
-        inventory = false;
-        tab = 2;
-      });
+      add('Back to chapter', rpgRect(8, l.top + 8, 44, 44), closeInventory);
       add(
         sorted ? 'Restore original order' : 'Sort potions by quantity',
         rpgRect(l.w - 52, l.top + 8, 44, 44),
@@ -573,7 +718,7 @@ class RpgEngine extends ChangeNotifier {
           ),
           () {
             tab = item;
-            if (item == 0) inventory = true;
+            if (item == 0) openInventory();
             _land();
           },
         );

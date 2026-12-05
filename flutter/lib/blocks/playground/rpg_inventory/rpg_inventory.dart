@@ -152,6 +152,7 @@ class _RpgInventoryState extends State<RpgInventory>
     if (_engine.index == 0 && distance > 0 ||
         _engine.index == 4 && distance < 0)
       distance *= .3;
+    _engine.setLiquidVelocity(_velocity);
     _engine
       ..drag = distance
       ..slosh = (_velocity / 800).clamp(-4, 4)
@@ -168,6 +169,7 @@ class _RpgInventoryState extends State<RpgInventory>
       ..held = false
       ..touch();
     if (_dragging) {
+      _engine.setLiquidVelocity(0);
       final projected =
           point.dx - _down.dx + (_velocity * .14).clamp(-160, 160);
       if (projected.abs() > _engine.layout.modalStride * .26)
@@ -193,6 +195,7 @@ class _RpgInventoryState extends State<RpgInventory>
 
   void _onCancel(PointerCancelEvent event) {
     if (event.pointer != _pointer) return;
+    _engine.setLiquidVelocity(0);
     _engine
       ..held = false
       ..drag = 0

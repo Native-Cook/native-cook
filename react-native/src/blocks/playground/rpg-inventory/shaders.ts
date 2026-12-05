@@ -1,3 +1,23 @@
+/** RuntimeEffect numeric RGB is emitted in the destination surface's space.
+ * StageFX's unmanaged BGRA8 colors are sRGB; Skia's iOS surface is Display P3.
+ * Convert only shader output, after unpremultiplication, and preserve its alpha.
+ */
+function colorManaged(source: string) {
+  const conversion = `
+float4 rpgToWorking(float4 premul) {
+  if (premul.a <= 0.000001) return float4(0.0);
+  float3 srgb = max(premul.rgb / premul.a, float3(0.0));
+  float3 linear = mix(srgb / 12.92, pow((srgb + .055) / 1.055, float3(2.4)), step(.04045, srgb));
+  return float4(float3(fromLinearSrgb(half3(linear))) * premul.a, premul.a);
+}
+`;
+  return (
+    conversion +
+    source.replace("float4 main(", "float4 rpgSourceMain(") +
+    "\nfloat4 main(float2 pos) { return rpgToWorking(rpgSourceMain(pos)); }\n"
+  );
+}
+
 // GPU formulas translated from the original StageFX tgfx programs to SkSL.
 // Exact bottle masks and Blender glass are composited with the live surface.
 export const noise = `
@@ -27,17 +47,17 @@ float fbm(float2 p) {
   return s;
 }
 `;
-export const liquidShader = `
+export const liquidShader = colorManaged(`
 uniform shader mask;
 uniform float uTime;
 uniform float4 uTop, uBase, uSurf;
 uniform float2 uFloor, uEnergy;
-uniform float uGlow, uTopY, uMotion;
+uniform float uGlow, uTopY, uMotion, uLayer, uLens;
+uniform float2 uColumns;
 uniform float uWaves[36];
 ${noise}
-float surface(float2 pos) {
- float column=(pos.x-(uSurf.x-uSurf.w*.75))/(uSurf.w*1.5)*35.0;
- float ci=clamp(column,0.0,35.0); float wave=0.0;
+float ripple(float ci) {
+ float wave=0.0;
  wave += uWaves[0]*max(0.0,1.0-abs(ci-0.0));
  wave += uWaves[1]*max(0.0,1.0-abs(ci-1.0));
  wave += uWaves[2]*max(0.0,1.0-abs(ci-2.0));
@@ -74,7 +94,17 @@ float surface(float2 pos) {
  wave += uWaves[33]*max(0.0,1.0-abs(ci-33.0));
  wave += uWaves[34]*max(0.0,1.0-abs(ci-34.0));
  wave += uWaves[35]*max(0.0,1.0-abs(ci-35.0));
- return uSurf.y+(pos.x-uSurf.x)*uSurf.z+wave+uMotion*(sin(uTime*1.9+column*.45)*2.2+sin(uTime*1.1-column*.3)*1.6);
+ return wave;
+}
+float columnY(float i) {
+ float x=uColumns.x+uColumns.y*i/35.0;
+ float idle=uMotion*(sin(uTime*1.9+i*.45)*2.2+sin(uTime*1.1-i*.3)*1.6);
+ return clamp(uSurf.y+(x-uSurf.x)*uSurf.z+ripple(i)+idle,8.0,760.0);
+}
+float surface(float2 pos) {
+ float ci=clamp((pos.x-uColumns.x)/uColumns.y*35.0,0.0,35.0);
+ float lo=floor(ci),hi=min(lo+1.0,35.0);
+ return mix(columnY(lo),columnY(hi),fract(ci));
 }
 float4 liquid(float2 pos, float uLens) {
 
@@ -84,7 +114,7 @@ float3 top = uTop.rgb;
 float3 base = uBase.rgb;
 float3 white = float3(1.0, 1.0, 1.0);
 float span = uSurf.w;
-float ys = surface(pos);
+float ys = uSurf.y + (pos.x - uSurf.x) * uSurf.z;
 float m = pos.y - ys;
 float2 uv = (pos - float2(uSurf.x, ys)) / span;
 
@@ -191,30 +221,12 @@ return float4(col * c0, a);
 
 }
 float4 main(float2 pos) {
- float ys=surface(pos);
- float u=(pos.x-uSurf.x)/(uSurf.w*.75);
- float lift=uSurf.w*.09*sqrt(max(0.0,1.0-u*u*.45));
- float cavity=mask.eval(pos).a;
- float body=smoothstep(ys-lift-0.8,ys-lift+0.8,pos.y)*cavity;
- float4 col=liquid(pos, pos.y<ys?1.0:0.0)*body;
- float rim=exp(-pow((pos.y-ys)/1.5,2.0))*.65*cavity;
- col.rgb=mix(col.rgb,mix(uTop.rgb,float3(1.0),.72)*col.a,rim);
- for(int i=0;i<8;i++) {
-   float fi=float(i);
-   float age=fract(uTime*(.12+fi*.008)+fi*.137);
-   float bx=uSurf.x+sin(fi*37.13)*uSurf.w*.26+sin(uTime*2.6+fi)*(2.0+7.0*age);
-   float by=mix(uFloor.x,ys+6.0,age);
-   float radius=(2.8+fract(fi*.618)*3.5)*min(age*8.0,1.0);
-   float d=length(pos-float2(bx,by))/max(radius,.1);
-   float bead=exp(-pow((d-.86)*7.0,2.0))*.34;
-   float pin=exp(-dot((pos-float2(bx-radius*.36,by-radius*.38))/(radius*.28),(pos-float2(bx-radius*.36,by-radius*.38))/(radius*.28)))*.8;
-   col.rgb+=(bead+pin)*col.a*uMotion;
- }
- float4 g=glass(pos);
- return g+col*(1.0-g.a);
+ if(uLayer>0.5) return glass(pos);
+ return liquid(pos,uLens);
 }
-`;
-export const potionAuraShader = `uniform float3 uSize, uFloor; uniform float4 uBody, uI, uTop, uBase; ${noise}
+`);
+export const potionAuraShader =
+  colorManaged(`uniform float3 uSize, uFloor; uniform float4 uBody, uI, uTop, uBase; ${noise}
 float4 main(float2 pos) {
 
 float2 size = uSize.xy;
@@ -248,8 +260,9 @@ float dither = (nhash(pos * 1.37 + float2(fract(t * 7.0), 0.0)) - 0.5) / 255.0;
 float3 rgb = col * ga + float3(dither) * step(0.004, ga);
 return float4(max(rgb, float3(0.0)), a);
 }
-`;
-export const hazeShader = `uniform float3 uSize; uniform float uTime, uRadius; uniform float2 uI; uniform float4 uA,uB,uParams; ${noise}
+`);
+export const hazeShader =
+  colorManaged(`uniform float3 uSize; uniform float uTime, uRadius; uniform float2 uI; uniform float4 uA,uB,uParams; ${noise}
 
 float roundBox(float2 p, float2 b, float r) {
   float2 q = abs(p) - b + float2(r, r);
@@ -278,8 +291,9 @@ float3 col = mix(uA.rgb, uB.rgb, smoothstep(0.3, 0.85, w.x));
 float a = clamp((mist * 0.8 + streak * 0.35) * fade * inside * uI.x * (1.0 + uI.y * 0.8), 0.0, 1.0);
 return float4(col * a, a);
 }
-`;
-export const sheenShader = `uniform float3 uSize; uniform float uTime, uRadius; uniform float2 uI; uniform float4 uA,uB,uParams; ${noise}
+`);
+export const sheenShader =
+  colorManaged(`uniform float3 uSize; uniform float uTime, uRadius; uniform float2 uI; uniform float4 uA,uB,uParams; ${noise}
 
 float roundBox(float2 p, float2 b, float r) {
   float2 q = abs(p) - b + float2(r, r);
@@ -309,8 +323,9 @@ float a = clamp((band * 0.22 + core * 0.18) * (1.0 + uI.y * 2.0) + rim * 0.55 + 
 float3 col = mix(uA.rgb, float3(1.0), 0.6);
 return float4(col * a, a);
 }
-`;
-export const glowShader = `uniform float3 uSize; uniform float uTime, uRadius; uniform float2 uI; uniform float4 uA,uB,uParams; ${noise}
+`);
+export const glowShader =
+  colorManaged(`uniform float3 uSize; uniform float uTime, uRadius; uniform float2 uI; uniform float4 uA,uB,uParams; ${noise}
 
 float roundBox(float2 p, float2 b, float r) {
   float2 q = abs(p) - b + float2(r, r);
@@ -336,8 +351,9 @@ float3 col = mix(uB.rgb, uA.rgb, smoothstep(0.0, 0.6, r));
 float a = clamp(g * uI.x * (1.0 + uI.y * 1.2), 0.0, 1.0);
 return float4(col * a, a);
 }
-`;
-export const sealShader = `uniform float3 uSize; uniform float uTime, uRadius; uniform float2 uI; uniform float4 uA,uB,uParams; ${noise}
+`);
+export const sealShader =
+  colorManaged(`uniform float3 uSize; uniform float uTime, uRadius; uniform float2 uI; uniform float4 uA,uB,uParams; ${noise}
 
 float roundBox(float2 p, float2 b, float r) {
   float2 q = abs(p) - b + float2(r, r);
@@ -414,8 +430,9 @@ float3 col = mix(uA.rgb, uB.rgb, smoothstep(0.2, 0.95, r));
 col = mix(col, float3(1.0), clamp(comet * 0.7 + lines * 0.25, 0.0, 1.0));
 return float4(col * a, a);
 }
-`;
-export const meterShader = `uniform float3 uSize; uniform float uPad,uTime,uInset,uFlash,uGlint; uniform float2 uFill,uStripe; uniform float4 uA,uB,uTrack; ${noise}
+`);
+export const meterShader =
+  colorManaged(`uniform float3 uSize; uniform float uPad,uTime,uInset,uFlash,uGlint; uniform float2 uFill,uStripe; uniform float4 uA,uB,uTrack; ${noise}
 
 float roundBox(float2 p, float2 b, float r) {
   float2 q = abs(p) - b + float2(r, r);
@@ -500,4 +517,4 @@ float3 outc = col * alpha + glow;
 float outa = clamp(alpha + ga * (1.0 - alpha), 0.0, 1.0);
 return float4(outc, outa);
 }
-`;
+`);

@@ -146,40 +146,54 @@ a = clamp(a, 0.0, 0.95) * c0;
 return float4(col * c0, a);
 
 }
-[[ stitchable ]] half4 rpgInventoryPotion(float2 position, SwiftUI::Layer layer, float2 size, float t, half4 topColor, half4 baseColor, float4 meta, float level, float tilt, float agitation, float seed, float cavityTop, device const float *waves, int waveCount) {
+[[ stitchable ]] half4 rpgInventoryPotion(float2 position, SwiftUI::Layer layer, float2 size, float t, half4 topColor, half4 baseColor, float4 meta, float level, float tilt, float agitation, float seed, float cavityTop, device const float *waves, int waveCount, device const float *beads, int beadCount, device const float *pops, int popCount, float glow, float animating, float pixel) {
  float4 top=float4(topColor),base=float4(baseColor);
- float2 p = position / size * float2(640,768);
- float center=(meta.x+meta.y)*320.0, span=(meta.y-meta.x)*640.0;
- float y=mix(meta.w,meta.z,level)*768.0;
- float x0=max(meta.x*640-span*.25,1.0), waveWidth=min(meta.y*640+span*.25,639.0)-x0;
+ float2 p=position/size*float2(640,768);
+ float center=(meta.x+meta.y)*320.0,span=(meta.y-meta.x)*640.0;
+ float y=(meta.w+(meta.z-meta.w)*level)*768.0;
+ float x0=max(meta.x*640-span*.25,1.0),waveWidth=min(meta.y*640+span*.25,639.0)-x0;
  float column=clamp((p.x-x0)/waveWidth*35.0,0.0,35.0);
- int k=int(floor(column));
- float ripple=waveCount>=36?mix(waves[k],waves[min(k+1,35)],fract(column)):0;
- float idle=sin(t*1.9+column*.45)*2.2+sin(t*1.1-column*.3)*1.6;
- float surface=y+(p.x-center)*tan(tilt)+idle+ripple;
+ int k=int(floor(column)),next=min(k+1,35);
+ float xi=x0+waveWidth*float(k)/35.0,xj=x0+waveWidth*float(next)/35.0;
+ float wi=waveCount>=36?waves[k]:0,wj=waveCount>=36?waves[next]:0;
+ float idleI=animating*(sin(t*1.9+float(k)*.45)*2.2+sin(t*1.1-float(k)*.3)*1.6);
+ float idleJ=animating*(sin(t*1.9+float(next)*.45)*2.2+sin(t*1.1-float(next)*.3)*1.6);
+ float yi=clamp(y+(xi-center)*tan(tilt)+wi+idleI,8.0,760.0);
+ float yj=clamp(y+(xj-center)*tan(tilt)+wj+idleJ,8.0,760.0);
+ float surface=mix(yi,yj,fract(column));
+ float ui=float(k)/35.0*2.0-1.0,uj=float(next)/35.0*2.0-1.0;
+ float lift=mix(span*.09*sqrt(max(0.0,1.0-ui*ui*.45)),span*.09*sqrt(max(0.0,1.0-uj*uj*.45)),fract(column));
  float4 surf=float4(center,y,tan(tilt),span);
  float m=p.y-surface;
- float u=(p.x-center)/(span*.75);
- float lift=span*.09*sqrt(max(0.0,1.0-u*u*.45));
  float4 result=float4(0);
- if(m>=-lift) {
-  result=rpgInventoryLiquidBody(p,layer,size,t,top,base,surf,float2(meta.w*768,0),float2(abs(agitation),seed),1.0,m<0?1.0:0.0);
-  float rim=exp(-m*m/5.0)*.65;
-  result.rgb=mix(result.rgb,float3(1),rim);
-  // Deterministic rising refractive beads replace the original random spawning.
-  for(int i=0;i<10;i++) {
-   float h=rpgInventory_nhash(float2(i+seed,3.1));
-   float age=fract(t*(.21+h*.14)+h);
-   float bx=center+(h*2-1)*span*.3+sin(t*2.6+h*6.28)*6;
-   float by=mix(meta.w*768,surface+7,age);
-   float r=4+h*7, d=length(p-float2(bx,by));
-   float bead=exp(-pow((d-r)/1.4,2.0))*.34;
-   result.rgb+=float3(bead);
+ if(m>=-lift) result=rpgInventoryLiquidBody(p,layer,size,t,top,base,surf,float2(meta.w*768,0),float2(agitation,seed),clamp(glow+.35,0.0,1.2),m<0?1.0:0.0);
+ for(int i=0;i<beadCount/3;i++) {
+  float bx=beads[i*3],by=beads[i*3+1],r=beads[i*3+2];
+  float d=length(p-float2(bx,by))/r;
+  if(d<1) {
+   float alpha=d<.6?mix(.04,.1,d/.6):(d<.86?mix(.1,.42,(d-.6)/.26):mix(.42,0.0,(d-.86)/.14));
+   result.rgb+=mix(top.rgb,float3(1),.6)*alpha;result.a=min(1.0,result.a+alpha);
   }
-  result*=rpgInventoryMask(layer,size,p).a;
+  float under=length(p-float2(bx,by+r*.42))/(r*.55);
+  if(under<1) { float a=.3*(1-under);result.rgb+=mix(top.rgb,float3(1),.7)*a;result.a=min(1.0,result.a+a); }
+  float shine=length(p-float2(bx-r*.36,by-r*.38))/(r*.34);
+  if(shine<1) { float a=.95*(1-shine);result.rgb+=float3(a);result.a=min(1.0,result.a+a); }
  }
+ for(int i=0;i<popCount/4;i++) {
+  float2 center=float2(pops[i*4],pops[i*4+1]);float age=pops[i*4+2],r=pops[i*4+3];
+  float e=1-(1-age)*(1-age),radius=r*(1+2.2*e);
+  float2 q=(p-center)/float2(1,.4);
+  float distance=abs(length(q)-radius),halfStroke=(1.8*(1-age)+.5)*.5;
+  float a=(1-smoothstep(max(0.0,halfStroke-pixel),halfStroke+pixel,distance))*.42*(1-age)*(1-age);
+  result.rgb+=mix(top.rgb,float3(1),.6)*a;result.a=min(1.0,result.a+a);
+ }
+ float slope=(yj-yi)/max(xj-xi,1.0);
+ float rimDistance=abs(m)/sqrt(1+slope*slope);
+ float rim=(1-smoothstep(max(0.0,1.3-pixel),1.3+pixel,rimDistance))*.8;
+ result.rgb=mix(result.rgb,mix(top.rgb,float3(1),.739),rim);result.a=result.a+rim*(1-result.a);
+ result=float4(clamp(result.rgb,0.0,1.0),result.a)*rpgInventoryMask(layer,size,p).a;
  float4 glass=rpgInventoryGlass(p,layer,size,surf,cavityTop);
- return half4(float4(glass+result*(1-glass.a)));
+ return half4(glass+result*(1-glass.a));
 }
 
 
@@ -195,7 +209,7 @@ float rpgInventory_wrapAngle(float a) {
 }
 
 [[ stitchable ]] half4 rpgInventorySeal(float2 fragCoord, half4 color, float2 inputSize, float time) {
-float3 uSize=float3(inputSize,0.5);float uTime=time;float2 uI=float2(0.15,0);float4 uA=float4(.18,.56,.88,1),uB=float4(.54,.84,1,1);float uRadius=17;float2 uParams=float2(3.6,0);
+float3 uSize=float3(inputSize,0.5);float uTime=time;float2 uI=float2(0.15,0);float4 uA=float4(46.0/255.0,143.0/255.0,224.0/255.0,1),uB=float4(138.0/255.0,214.0/255.0,1,1);float uRadius=17;float2 uParams=float2(3.6,0);
 
 float2 pos = fragCoord;
 float2 size = uSize.xy;
@@ -262,7 +276,7 @@ return half4(float4(col * a, a));
 
 }
 [[ stitchable ]] half4 rpgInventoryHaze(float2 fragCoord, half4 color, float2 inputSize, float time) {
-float3 uSize=float3(inputSize,0.5);float uTime=time;float2 uI=float2(0.3,0);float4 uA=float4(.18,.56,.88,1),uB=float4(.54,.84,1,1);float uRadius=17;float2 uParams=float2(3.6,0);
+float3 uSize=float3(inputSize,0.5);float uTime=time;float2 uI=float2(0.3,0);float4 uA=float4(28.0/255.0,111.0/255.0,192.0/255.0,1),uB=float4(79.0/255.0,180.0/255.0,1,1);float uRadius=17;float2 uParams=float2(3.6,0);
 
 float2 pos = fragCoord;
 float2 size = uSize.xy;
@@ -281,7 +295,7 @@ return half4(float4(col * a, a));
 
 }
 [[ stitchable ]] half4 rpgInventorySheen(float2 fragCoord, half4 color, float2 inputSize, float time) {
-float3 uSize=float3(inputSize,0.5);float uTime=time;float2 uI=float2(1.0,0);float4 uA=float4(.18,.56,.88,1),uB=float4(.54,.84,1,1);float uRadius=17;float2 uParams=float2(3.6,0);
+float3 uSize=float3(inputSize,0.5);float uTime=time;float2 uI=float2(1.0,0);float4 uA=float4(191.0/255.0,233.0/255.0,1,1);float uRadius=12;float2 uParams=float2(3.6,0);
 
 float2 pos = fragCoord;
 float2 size = uSize.xy;
@@ -305,7 +319,7 @@ return half4(float4(col * a, a));
 
 
 [[ stitchable ]] half4 rpgInventoryMeter(float2 fragCoord,half4 color,float2 inputSize,float time,float fill) {
-float3 uSize=float3(inputSize,0.5);float uPad=0;float uInset=2;float2 uFill=float2(fill,0);float2 uStripe=float2(30,24);float uTime=time;float4 uTrack=float4(.031,.106,.165,1),uA=float4(.016,.475,.847,1),uB=float4(.165,.651,.925,1);float uFlash=0;float uGlint=fract(time/3.6);
+float3 uSize=float3(inputSize,0.5);float uPad=0;float uInset=2;float2 uFill=float2(fill,0);float2 uStripe=float2(30,24);float uTime=time;float4 uTrack=float4(8.0/255.0,27.0/255.0,42.0/255.0,1),uA=float4(4.0/255.0,121.0/255.0,216.0/255.0,1),uB=float4(42.0/255.0,166.0/255.0,236.0/255.0,1);float uFlash=0;float uGlint=fract(time/3.6);
 
 float2 pos = fragCoord;
 float2 size = uSize.xy;
@@ -386,7 +400,7 @@ return half4(float4(outc, outa));
 
 }
 
-[[ stitchable ]] half4 rpgInventoryAura(float2 fragCoord,half4 color,float2 dimensions,float time,half4 topColor,half4 baseColor,float4 meta) {
+[[ stitchable ]] half4 rpgInventoryAura(float2 fragCoord,half4 color,float2 dimensions,float time,half4 topColor,half4 baseColor,float4 meta,float aura,float glow,float seedValue) {
 float fit=min(dimensions.x/640.0,dimensions.y/768.0)*.9;
 float2 offset=(dimensions-float2(640,768)*fit)*.5;
 float left=meta.x*640,right=meta.y*640,cx=(left+right)*.5*fit+offset.x,rx=(right-left)*.5*fit;
@@ -394,7 +408,7 @@ float cy=(meta.z+meta.w)*384*fit+offset.y,ry=(meta.w-meta.z)*384*fit;
 float3 uSize=float3(dimensions,.5);
 float4 uBody=float4(cx,cy,max(rx,ry*.8),max(ry,rx*.8));
 float3 uFloor=float3(cx,(meta.w*768+18)*fit+offset.y,rx);
-float4 uI=float4(.85,.7,time,.37);float4 uTop=float4(topColor),uBase=mix(float4(topColor),float4(baseColor),.5);
+float4 uI=float4(aura,glow,time,seedValue);float4 uTop=float4(topColor),uBase=mix(float4(topColor),float4(baseColor),.5);
 
 float2 pos = fragCoord;
 float2 size = uSize.xy;
