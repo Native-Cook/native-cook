@@ -9,7 +9,7 @@ The code of the blocks on [nativecook.dev](https://nativecook.dev): mobile UI co
 | `kotlin/` | Jetpack Compose, Android 8+ |
 | `flutter/` | Flutter and Dart on iOS and Android: earlier ports of some Free blocks, kept as reference code |
 
-Every block page on nativecook.dev links to its folder here, and its prompts link to the files your coding agent should read. Those pages and prompts cover React Native, SwiftUI and Jetpack Compose only. Flutter is a Pro stack on nativecook.dev: the site does not offer Flutter for a Free block, and Free blocks get no new Flutter ports. The Flutter app here keeps the earlier ports as they are.
+Every block page on nativecook.dev links to its folder here, and its prompts link to the files your coding agent should read. Those pages and prompts offer the stacks actually ported for each block, including the published Free Flutter ports. The general new-port tier policy is managed in the source repository; RPG Inventory includes an owner-authorized Free Flutter port.
 
 ## Where a block lives
 
@@ -80,3 +80,7 @@ Released under the [MIT License](LICENSE).
 ## About this repository
 
 It is updated automatically each time blocks are added or changed, so pull requests here are not merged. To report a problem with a block, write to [support@nativecook.dev](mailto:support@nativecook.dev). If one of the blocks is based on your design and you want the credit corrected or the block removed, see [nativecook.dev/credits](https://nativecook.dev/credits/).
+
+## RPG Inventory — optional Nitro UI app
+
+The Free RPG Inventory block also includes a standalone NitroUI 0.3.0 implementation in `nitro-ui/src/blocks/playground/rpg-inventory/`. Its packages and native StageFX modules are local to that block and do not change the React Native gallery or any other block. Run its Bun commands from that directory; see its README. The live tgfx views require iOS16+ and Metal. React Native, SwiftUI and Compose ports remain in their usual gallery folders. The original 42 images, masks, fonts and licenses travel unchanged with every port.

@@ -174,6 +174,7 @@ import '../blocks/pickers/sleep_range_scale/demo.dart';
 import '../blocks/pickers/sunburst_timer_dial/demo.dart';
 import '../blocks/pickers/walk_radius_dial/demo.dart';
 import '../blocks/pickers/weather_fan_dial/demo.dart';
+import '../blocks/playground/rpg_inventory/demo.dart';
 import '../blocks/playground/spinning_top_toy/demo.dart';
 import '../blocks/playground/disc_ring_stack/demo.dart';
 import '../blocks/playground/jelly_googly_mascot/demo.dart';
@@ -1501,6 +1502,13 @@ const blockRegistry = <Block>[
     "Pickers",
     "A weather dial sunk into a dark charcoal surface: a fan of three segments opens upward from a raised round knob, each with a condition drawn in outline, under a mustard pointer whose line runs down to the knob. The fan is the part in sight of a wheel of eight conditions; the one under the pointer is lit cream in a warm glow and read out below, \"It's Clear & 24°\".",
     WeatherFanDialDemo.new,
+  ),
+  Block(
+    "rpg-inventory",
+    "RPG Inventory",
+    "Playground",
+    "A dark RPG chapter and potion inventory with five original Blender-rendered glass bottles, live liquid, notched panels and a glowing XP meter. Choose an answer to preview its stat cost, open the potion carousel to equip or unequip, and sort the inventory while the bottles travel with their liquid.",
+    RpgInventoryDemo.new,
   ),
   Block(
     "spinning-top-toy",

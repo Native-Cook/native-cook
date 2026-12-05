@@ -1,0 +1,123 @@
+diff --git a/Sources/NitroUIRenderer/Components/HybridLabel.swift b/Sources/NitroUIRenderer/Components/HybridLabel.swift
+index 017556ae92a66ec03a7ccdfa97b0748b9d5c0559..ad689709fe928bb070f71635d2faf6fc9a8cb089 100644
+--- a/Sources/NitroUIRenderer/Components/HybridLabel.swift
++++ b/Sources/NitroUIRenderer/Components/HybridLabel.swift
+@@ -47,9 +47,17 @@ final class HybridLabel: HybridLabelSpec {
+     // setFrame gets called when we are done calculating the layout
+     // For the text content we have to consider any insets, which we are applying here
+     view.contentInsets = layoutNode.contentInsets
+-    view.bounds.size = CGSize(width: frame.width, height: frame.height)
+-    view.center = CGPoint(x: frame.x + frame.width / 2,
+-                          y: frame.y + frame.height / 2)
++    let target = view
++    let apply = {
++      target.bounds.size = CGSize(width: frame.width, height: frame.height)
++      target.center = CGPoint(x: frame.x + frame.width / 2,
++                              y: frame.y + frame.height / 2)
++    }
++    if target.bounds.size == .zero && target.center == .zero {
++      UIView.performWithoutAnimation(apply)
++    } else {
++      apply()
++    }
+   }
+ 
+   private var needsTextUpdate = true
+diff --git a/Sources/NitroUIRenderer/Components/NativeContainerView.swift b/Sources/NitroUIRenderer/Components/NativeContainerView.swift
+index 61ea3c786a46c30fcac7496cf5656a7b0ab6505c..bc543b2ed6dde0ab14839d8ea5a3576b4cd2ac48 100644
+--- a/Sources/NitroUIRenderer/Components/NativeContainerView.swift
++++ b/Sources/NitroUIRenderer/Components/NativeContainerView.swift
+@@ -154,6 +154,12 @@ final class NativeContainerView: UIView, ShadowContentHost {
+   }
+ 
+   override func layoutSubviews() {
++    // Sublayers are resized here, outside any UIKit animation block (the shadow content view is
++    // autoresized inside the block, so UIKit already animates it).
++    // While the host's size is animating they replay the host's own size animations, so their
++    // presentation stays identical to the host's, including when one animation interrupts another.
++    let host = hostSizeAnimations()
++    let paths = shadows.map { $0.layer.presentation()?.shadowPath ?? $0.layer.shadowPath }
+     super.layoutSubviews()
+     updateCornerRadius()
+     guard !shadows.isEmpty || backgroundGradientLayer != nil else { return }
+@@ -162,6 +168,45 @@ final class NativeContainerView: UIView, ShadowContentHost {
+     updateShadowGeometry()
+     backgroundGradientLayer?.frame = bounds
+     CATransaction.commit()
++    guard let latest = host.last?.1 else { return }
++    if let gradient = backgroundGradientLayer { follow(host, gradient) }
++    for (shadow, path) in zip(shadows, paths) {
++      follow(host, shadow.layer)
++      guard let path, let next = shadow.layer.shadowPath, path != next,
++            let animation = latest.copy() as? CABasicAnimation else { continue }
++      animation.keyPath = "shadowPath"
++      animation.isAdditive = false
++      animation.fromValue = path
++      animation.toValue = next
++      shadow.layer.add(animation, forKey: "nitro.follow.shadowPath")
++    }
++  }
++
++  private func hostSizeAnimations() -> [(String, CABasicAnimation)] {
++    (layer.animationKeys() ?? []).compactMap { key in
++      guard let animation = layer.animation(forKey: key) as? CABasicAnimation,
++            animation.keyPath == "bounds.size" else { return nil }
++      return (key, animation)
++    }
++  }
++
++  // The target's frame tracks the host's bounds (same size change, centre moves by half of it),
++  // so copying each additive host animation reproduces the host's motion exactly.
++  private func follow(_ host: [(String, CABasicAnimation)], _ target: CALayer) {
++    for (key, animation) in host {
++      let sizeKey = "nitro.follow.size." + key
++      if let existing = target.animation(forKey: sizeKey), existing.beginTime == animation.beginTime { continue }
++      guard animation.isAdditive,
++            let from = (animation.fromValue as? NSValue)?.cgSizeValue else { continue }
++      let to = (animation.toValue as? NSValue)?.cgSizeValue ?? .zero
++      guard let size = animation.copy() as? CABasicAnimation,
++            let position = animation.copy() as? CABasicAnimation else { continue }
++      target.add(size, forKey: sizeKey)
++      position.keyPath = "position"
++      position.fromValue = NSValue(cgPoint: CGPoint(x: from.width / 2, y: from.height / 2))
++      position.toValue = NSValue(cgPoint: CGPoint(x: to.width / 2, y: to.height / 2))
++      target.add(position, forKey: "nitro.follow.position." + key)
++    }
+   }
+ 
+   override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+diff --git a/Sources/NitroUIRenderer/Components/View.swift b/Sources/NitroUIRenderer/Components/View.swift
+index a33af5723376a633dfe3ec16b48227fc13ef1091..6fd281fca193191e1f56b68aa157351399a1a87e 100644
+--- a/Sources/NitroUIRenderer/Components/View.swift
++++ b/Sources/NitroUIRenderer/Components/View.swift
+@@ -247,9 +247,18 @@ public extension View {
+   }
+ 
+   func setFrame(frame: Frame) throws {
+-    view.bounds.size = CGSize(width: frame.width, height: frame.height)
+-    view.center = CGPoint(x: frame.x + frame.width / 2,
+-                          y: frame.y + frame.height / 2)
++    let target = view
++    let apply = {
++      target.bounds.size = CGSize(width: frame.width, height: frame.height)
++      target.center = CGPoint(x: frame.x + frame.width / 2,
++                              y: frame.y + frame.height / 2)
++    }
++    // A view's first frame never animates: inside an animation block it would otherwise grow from (0, 0).
++    if target.bounds.size == .zero && target.center == .zero {
++      UIView.performWithoutAnimation(apply)
++    } else {
++      apply()
++    }
+   }
+ 
+   func afterUpdate() {}
+diff --git a/src/index.ts b/src/index.ts
+index a1df5fbf1dc6e8eb646bf99688fe3f9867627632..f5ed97cb1e4b8f45e8044489816fd1fdfc3a2241 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -55,3 +55,4 @@ export { type Animator } from './specs/Animations/Animator.nitro'
+ export { AnimationCurve } from './specs/Animations/AnimationCurve'
+ 
+ export * from './components/Image/Image'
++export { RendererContext } from './contexts/RendererContext'

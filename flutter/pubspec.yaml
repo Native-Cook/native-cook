@@ -13,6 +13,12 @@ dev_dependencies:
 
 flutter:
   shaders:
+    - lib/blocks/playground/rpg_inventory/shaders/liquid.frag
+    - lib/blocks/playground/rpg_inventory/shaders/glass.frag
+    - lib/blocks/playground/rpg_inventory/shaders/haze.frag
+    - lib/blocks/playground/rpg_inventory/shaders/sheen.frag
+    - lib/blocks/playground/rpg_inventory/shaders/seal.frag
+    - lib/blocks/playground/rpg_inventory/shaders/meter.frag
     - lib/blocks/cards/aura_wallet_widget/aura_page.frag
     - lib/blocks/cards/aura_wallet_widget/aura_shell.frag
     - lib/blocks/cards/card_vacuum_seal/card_vacuum_seal.frag
@@ -110,6 +116,10 @@ flutter:
     - lib/blocks/text/shred_blur_number/shred.frag
     - lib/blocks/text/swipe_flip_word/swipe_flip_word.frag
   assets:
+    - lib/blocks/playground/rpg_inventory/assets/
+    - lib/blocks/playground/rpg_inventory/assets/icons3d/
+    - lib/blocks/playground/rpg_inventory/assets/potions/
+    - lib/blocks/playground/rpg_inventory/assets/ui2d/
     - lib/blocks/cards/aura_wallet_widget/assets/
     - lib/blocks/cards/bento_expand_grid/assets/
     - lib/blocks/cards/blacklight_flight_passport/assets/

@@ -1,0 +1,212 @@
+[
+  {
+    "source": "src/assets/icons.ttf",
+    "asset": "RpgInventory-icons.ttf",
+    "sha256": "9e1e106417939bede872e1f3ec3d8ce37123f46a89ef54f2695173b154819ba4"
+  },
+  {
+    "source": "src/assets/display-700.ttf",
+    "asset": "RpgInventory-display-700.ttf",
+    "sha256": "3cb43534e142e0ce2febe390c17f5079d842dd7b00ebe26b965926c6103d2dac"
+  },
+  {
+    "source": "src/assets/Lucide-LICENSE.txt",
+    "asset": "RpgInventory-Lucide-LICENSE.txt",
+    "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+  },
+  {
+    "source": "src/assets/brand.svg",
+    "asset": "RpgInventory-brand.svg",
+    "sha256": "8a6b0ecda3135899300b86a6c25e96aa40bffd1bbebe417cb9effcc737b21b94"
+  },
+  {
+    "source": "src/assets/DM-Sans-OFL.txt",
+    "asset": "RpgInventory-DM-Sans-OFL.txt",
+    "sha256": "9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1"
+  },
+  {
+    "source": "src/assets/display-450.ttf",
+    "asset": "RpgInventory-display-450.ttf",
+    "sha256": "ded78228e56fa3aecd32dcd1d3b1bead8c8a1e1ced5e320535f30a3d1e81c556"
+  },
+  {
+    "source": "src/assets/icons3d/orb-attack.png",
+    "asset": "RpgInventory-orb-attack.png",
+    "sha256": "45b4e3934c744273aca4be4abde024cb98eb2bcc9fd4c4f24d99ccc9344f425f"
+  },
+  {
+    "source": "src/assets/icons3d/orb-drop.png",
+    "asset": "RpgInventory-orb-drop.png",
+    "sha256": "91a64f802cfd20269a3029a48cb2f5f601973835c9941c65f7192b032dadaf1f"
+  },
+  {
+    "source": "src/assets/icons3d/bolt.png",
+    "asset": "RpgInventory-bolt.png",
+    "sha256": "51a18c61ce465817627670ba3fd17443a8523abfcfee3f55ebf0f9b348c49bf8"
+  },
+  {
+    "source": "src/assets/icons3d/shield.png",
+    "asset": "RpgInventory-shield.png",
+    "sha256": "a1f78940961041539a7b3325cc2bafef875dc0404d147cdfccf55811bcbd54c9"
+  },
+  {
+    "source": "src/assets/icons3d/orb-coin.png",
+    "asset": "RpgInventory-orb-coin.png",
+    "sha256": "ccc7d5d54e9cbdf6bc6c6da53e504e4fd835e122991cef0a8505296352787900"
+  },
+  {
+    "source": "src/assets/icons3d/heart.png",
+    "asset": "RpgInventory-heart.png",
+    "sha256": "22f66bae0a39deebbda5feedef30c135945f0288db3d03d3a832c369bc590484"
+  },
+  {
+    "source": "src/assets/icons3d/drop.png",
+    "asset": "RpgInventory-drop.png",
+    "sha256": "1917cfcef845d9c6de82754d455e658aa4534eb0f201d4cefd43d4e0fa8ff672"
+  },
+  {
+    "source": "src/assets/icons3d/flame.png",
+    "asset": "RpgInventory-flame.png",
+    "sha256": "76176623918b6d9fe80fe132cac4a6297ecab4e2433a52473fa2b22186e85435"
+  },
+  {
+    "source": "src/assets/icons3d/orb-defense.png",
+    "asset": "RpgInventory-orb-defense.png",
+    "sha256": "1f362215a19a1b7dfc6e906e28ca6858ae898f5ea1fa120c433594a9aebb1271"
+  },
+  {
+    "source": "src/assets/icons3d/orb-flame.png",
+    "asset": "RpgInventory-orb-flame.png",
+    "sha256": "b8c9b6d64f0ce6436d516e988bdf2d2bb8975fd89fb775adc7ec1d1022efeaaf"
+  },
+  {
+    "source": "src/assets/icons3d/orb-heart.png",
+    "asset": "RpgInventory-orb-heart.png",
+    "sha256": "9070c5f6f0b36a55df57ab7f6ee30c7b83db4add204076a97b7459e7ef0efd7b"
+  },
+  {
+    "source": "src/assets/icons3d/star.png",
+    "asset": "RpgInventory-star.png",
+    "sha256": "01438bd4acb0f7530d46ce1d061822a81cc4bed9754a05617b23e97ec3d0f5f2"
+  },
+  {
+    "source": "src/assets/icons3d/orb-magic.png",
+    "asset": "RpgInventory-orb-magic.png",
+    "sha256": "a044b32e4c85a78bdf320fe8dc2bb987411753d66c1be1ef78ba042e9f014a1a"
+  },
+  {
+    "source": "src/assets/icons3d/coin.png",
+    "asset": "RpgInventory-coin.png",
+    "sha256": "a26b32b95757dd52f545206853a2dc37abe766c0640737d3e7bb5c76ecc17806"
+  },
+  {
+    "source": "src/assets/potions/hex-glass.png",
+    "asset": "RpgInventory-hex-glass.png",
+    "sha256": "3f0e9cea6fa813b02c58f68bb3283f4eb4edf6bf77cd487f6de7affb47cba87b"
+  },
+  {
+    "source": "src/assets/potions/round-mask.png",
+    "asset": "RpgInventory-round-mask.png",
+    "sha256": "e5f00711ad3ad3872df94b51e64357f98a123610cae6fe91617c00139531e6f4"
+  },
+  {
+    "source": "src/assets/potions/cone-mask.png",
+    "asset": "RpgInventory-cone-mask.png",
+    "sha256": "aebcf42d8281e399e62d97ea76dda7cd36be057235f4b01894de6af9fc00c01a"
+  },
+  {
+    "source": "src/assets/potions/drop-mask.png",
+    "asset": "RpgInventory-drop-mask.png",
+    "sha256": "8a40292427f272e6c532bffe1c3d71bfe842692c8312821e2d24cd2c831045cb"
+  },
+  {
+    "source": "src/assets/potions/round-glass.png",
+    "asset": "RpgInventory-round-glass.png",
+    "sha256": "1cb48a08ea099f4bb484c021d4ebfda8f67f3539a704d13ae4238ba7b3aafdee"
+  },
+  {
+    "source": "src/assets/potions/onion-mask.png",
+    "asset": "RpgInventory-onion-mask.png",
+    "sha256": "2db13e3d9c166eab01ad8ebc558f3cb8d021b32e0a7001b32411897ff8ba7141"
+  },
+  {
+    "source": "src/assets/potions/onion-glass.png",
+    "asset": "RpgInventory-onion-glass.png",
+    "sha256": "c8213591fd75d0a1b86e95c6c1ed656d21ba292575dbe607882c6531e47dcf4f"
+  },
+  {
+    "source": "src/assets/potions/hex-mask.png",
+    "asset": "RpgInventory-hex-mask.png",
+    "sha256": "afd7c475636dcc9ea42a9ca2968598acc4ec34216ec1a3b7c512a5663ddbd0d2"
+  },
+  {
+    "source": "src/assets/potions/drop-glass.png",
+    "asset": "RpgInventory-drop-glass.png",
+    "sha256": "937f561986e7c2fe79960fc037735b9a853311fba9d0bc634397712e66f69768"
+  },
+  {
+    "source": "src/assets/potions/cone-glass.png",
+    "asset": "RpgInventory-cone-glass.png",
+    "sha256": "dd953916918d24598591c744b4b598ca34b0d0a062592618a33dfb2b5a9c445e"
+  },
+  {
+    "source": "src/assets/ui2d/tab-voyage.png",
+    "asset": "RpgInventory-tab-voyage.png",
+    "sha256": "98f29461188208731daf3dc6ded9e06efece6a12303d76a16ae008a1ec15b169"
+  },
+  {
+    "source": "src/assets/ui2d/tab-diary.png",
+    "asset": "RpgInventory-tab-diary.png",
+    "sha256": "d4689948dd7e6ef4f7622a1adfc3dba4448bb316e6b13ee250fd8d2b6b2527ae"
+  },
+  {
+    "source": "src/assets/ui2d/tab-diary-on.png",
+    "asset": "RpgInventory-tab-diary-on.png",
+    "sha256": "b2b1fb6ad6b4787c8da9376b974fe6dc0f4baaab7801274a1133643e7e21b49d"
+  },
+  {
+    "source": "src/assets/ui2d/tab-you.png",
+    "asset": "RpgInventory-tab-you.png",
+    "sha256": "299fee0d85ccd85709c517607801d101d14b2ee73b5e3fd5e6b5dc7d1f2c5a86"
+  },
+  {
+    "source": "src/assets/ui2d/tab-you-on.png",
+    "asset": "RpgInventory-tab-you-on.png",
+    "sha256": "e927166b04da33b5a6abc01ae1391678f5eeb6f3ac971ea91a569ec89a7d5122"
+  },
+  {
+    "source": "src/assets/ui2d/tab-history-on.png",
+    "asset": "RpgInventory-tab-history-on.png",
+    "sha256": "e788e37fa731685fc48d767b254e4a65bda24fea15be0efd15727a19b09b0eb4"
+  },
+  {
+    "source": "src/assets/ui2d/backdrop.jpg",
+    "asset": "RpgInventory-backdrop.jpg",
+    "sha256": "dcdfb9d30aad58b3f42df93dcec2bbe72416cb444cc0eb39a9d12f4ad604e22a"
+  },
+  {
+    "source": "src/assets/ui2d/tab-talents.png",
+    "asset": "RpgInventory-tab-talents.png",
+    "sha256": "cd746ff86d512cb9cde70f7a81ec6c37290d3007002cceba9d639580d761a41f"
+  },
+  {
+    "source": "src/assets/ui2d/seal.png",
+    "asset": "RpgInventory-seal.png",
+    "sha256": "bdaae27e68a135a80e8f38fb9a6b930907691eacf7015aa8a6fd4c6daa184ee1"
+  },
+  {
+    "source": "src/assets/ui2d/tab-history.png",
+    "asset": "RpgInventory-tab-history.png",
+    "sha256": "c0286598619be4db4f51e6fde7d704799f34260b0b493acc6ac02a5d8ad4a33d"
+  },
+  {
+    "source": "src/assets/ui2d/tab-talents-on.png",
+    "asset": "RpgInventory-tab-talents-on.png",
+    "sha256": "4de43d14e02654a52c81e30cfa419751aa4719fc770d53f63e33e1f655952c08"
+  },
+  {
+    "source": "src/assets/ui2d/tab-voyage-on.png",
+    "asset": "RpgInventory-tab-voyage-on.png",
+    "sha256": "46c85e7a07bbfb168206fbf08f609c9747a0b5728289e09e4f86497b57e04770"
+  }
+]

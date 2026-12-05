@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "stagefx"
+  ],
+  "apple": {
+    "moduleName": "StageFX"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "stagefx"
+    ],
+    "cxxLibName": "StageFX"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

@@ -99,7 +99,7 @@ void main() {
 
 /// The demo's stage around a frozen composer.
 class _Stage extends StatelessWidget {
-  const _Stage({super.key, required this.previewTime});
+  const _Stage({required this.previewTime});
   final double previewTime;
 
   @override
