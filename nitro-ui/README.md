@@ -1,3 +1,3 @@
-# Nitro UI — RPG Inventory only
+# Nitro UI
 
-The Free RPG Inventory block includes the original standalone Nitro UI app at `src/blocks/playground/rpg-inventory/`. Run its Bun commands from that directory. It is isolated from the Expo gallery; no Nitro UI package is added to React Native or any other block. Its live StageFX views require iOS16+ and Metal. The React Native, SwiftUI, Compose and Flutter ports live in their usual gallery folders.
+Standalone Nitro UI apps of Free blocks, one per block folder: RPG Inventory (`src/blocks/playground/rpg-inventory/`, the original), Ember Glow Story, Pickle Flavour Wipe and Choose Your Ball. The site takes Nitro UI only for the blocks on `NITRO_BLOCKS` (`../README.md` → Optional Nitro UI apps). Run each app's Bun commands from its own directory. Each is isolated from the Expo gallery; no Nitro UI package is added to React Native or any other block. Their live tgfx views require iOS16+ and Metal. The React Native, SwiftUI, Compose and Flutter ports live in their usual gallery folders.
