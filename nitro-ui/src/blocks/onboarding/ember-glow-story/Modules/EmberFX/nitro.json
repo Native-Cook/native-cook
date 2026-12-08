@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "emberfx"
+  ],
+  "apple": {
+    "moduleName": "EmberFX"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "emberfx"
+    ],
+    "cxxLibName": "EmberFX"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

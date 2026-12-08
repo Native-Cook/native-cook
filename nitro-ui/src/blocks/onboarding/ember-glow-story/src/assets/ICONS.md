@@ -1,0 +1,1 @@
+`icons.ttf` is a subset of Google's Material Icons font (Apache License 2.0, https://github.com/google/material-design-icons), taken from `@expo/vector-icons` 15, the font the React Native version draws its glyphs with. It holds five glyphs: schedule (U+E8B5), bolt (U+EA0B), man (U+E4EB), calendar_month (U+EBCC) and lock_open (U+E898).

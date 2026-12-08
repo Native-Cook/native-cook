@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "picklefx"
+  ],
+  "apple": {
+    "moduleName": "PickleFX"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "picklefx"
+    ],
+    "cxxLibName": "PickleFX"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

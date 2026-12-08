@@ -1,0 +1,10 @@
+{
+  "name": "EmberGlowStory",
+  "modules": [
+    "Modules/*"
+  ],
+  "ios": {
+    "project": "ios/ReactNitro.xcodeproj",
+    "scheme": "ReactNitro"
+  }
+}

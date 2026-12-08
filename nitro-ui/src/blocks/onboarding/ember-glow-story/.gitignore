@@ -1,0 +1,9 @@
+node_modules/
+.nitro/
+.DS_Store
+*.tsbuildinfo
+**/xcuserdata/
+
+# Prebuilt tgfx, fetched by scripts/fetch-tgfx.ts
+Modules/EmberFX/tgfx/libtgfx.xcframework/
+Modules/EmberFX/tgfx/include/

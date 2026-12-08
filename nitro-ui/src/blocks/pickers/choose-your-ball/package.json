@@ -1,0 +1,29 @@
+{
+  "name": "nitro-ui-choose-your-ball",
+  "version": "0.1.0",
+  "description": "Choose Your Ball for iOS built with NitroUI: a 3D ball on a RealityKit stage, the wordmark and belt drawn with tgfx.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "app-ballfx": "workspace:*",
+    "app-motionpreferences": "workspace:*",
+    "nitro-ui-cli": "0.3.0",
+    "nitro-ui-renderer": "0.3.0",
+    "react": "19.3.0"
+  },
+  "workspaces": [
+    "Modules/*"
+  ],
+  "scripts": {
+    "postinstall": "bun scripts/fetch-tgfx.ts && nitro-ui prepare",
+    "start": "nitro-ui start",
+    "ios": "nitro-ui ios",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test scripts"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}

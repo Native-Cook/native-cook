@@ -1,0 +1,10 @@
+{
+  "name": "PickleFlavourWipe",
+  "modules": [
+    "Modules/*"
+  ],
+  "ios": {
+    "project": "ios/ReactNitro.xcodeproj",
+    "scheme": "ReactNitro"
+  }
+}

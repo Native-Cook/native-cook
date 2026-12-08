@@ -1,0 +1,28 @@
+{
+  "name": "nitro-ui-pickle-flavour-wipe",
+  "version": "0.1.0",
+  "description": "Pickle Flavour Wipe for iOS built with NitroUI: a diagonal slash wipes each flavour in, drawn with tgfx.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "app-picklefx": "workspace:*",
+    "app-motionpreferences": "workspace:*",
+    "nitro-ui-cli": "0.3.0",
+    "nitro-ui-renderer": "0.3.0",
+    "react": "19.3.0"
+  },
+  "workspaces": [
+    "Modules/*"
+  ],
+  "scripts": {
+    "postinstall": "bun scripts/fetch-tgfx.ts && nitro-ui prepare",
+    "start": "nitro-ui start",
+    "ios": "nitro-ui ios",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}

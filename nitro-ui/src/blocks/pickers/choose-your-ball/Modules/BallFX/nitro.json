@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "ballfx"
+  ],
+  "apple": {
+    "moduleName": "BallFX"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "ballfx"
+    ],
+    "cxxLibName": "BallFX"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

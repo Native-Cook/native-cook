@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "motionpreferences"
+  ],
+  "apple": {
+    "moduleName": "MotionPreferences"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "motionpreferences"
+    ],
+    "cxxLibName": "MotionPreferences"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}
