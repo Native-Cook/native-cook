@@ -231,6 +231,7 @@ final class BlockRecordings: Recorder {
     func test_tilt_swipe_actions() throws { try record(slug: "tilt-swipe-actions", loop: 10) }
     func test_pinch_density_grid() throws { try record(slug: "pinch-density-grid", loop: 12) }
     func test_sticker_board() throws { try record(slug: "sticker-board", loop: 15) }
+    func test_search_pill_expand() throws { try record(slug: "search-pill-expand", loop: 9) }
     func test_floating_label_field() throws { try record(slug: "floating-label-field", loop: 11) }
     func test_ghost_complete_field() throws { try record(slug: "ghost-complete-field", loop: 10) }
     func test_mention_autocomplete() throws { try record(slug: "mention-autocomplete", loop: 9) }
@@ -355,6 +356,7 @@ final class BlockRecordings: Recorder {
     func test_photo_vortex_morph() throws { try record(slug: "photo-vortex-morph", loop: 14.4) }
     func test_scatter_collage_hero() throws { try record(slug: "scatter-collage-hero", loop: 15) }
     func test_waveform_scrubber() throws { try record(slug: "waveform-scrubber", loop: 12) }
+    func test_fab_compose_dialog() throws { try record(slug: "fab-compose-dialog", loop: 9) }
     func test_morphing_feedback_popover() throws { try record(slug: "morphing-feedback-popover", loop: 8) }
     func test_glass_pour_menu() throws { try record(slug: "glass-pour-menu", loop: 7.2) }
     func test_island_glass_orb() throws { try record(slug: "island-glass-orb", loop: 10) }
@@ -364,6 +366,7 @@ final class BlockRecordings: Recorder {
     func test_frost_wipe_alert() throws { try record(slug: "frost-wipe-alert", loop: 9) }
     func test_wax_seal_invite() throws { try record(slug: "wax-seal-invite", loop: 10) }
     func test_blur_backdrop_composer() throws { try record(slug: "blur-backdrop-composer", loop: 9) }
+    func test_morph_segmented_tabs() throws { try record(slug: "morph-segmented-tabs", loop: 8) }
     func test_ink_wash_page_turn() throws { try record(slug: "ink-wash-page-turn", loop: 10) }
     func test_louver_theme_switch() throws { try record(slug: "louver-theme-switch", loop: 8) }
     func test_clay_category_tabs() throws { try record(slug: "clay-category-tabs", loop: 9) }
@@ -385,11 +388,13 @@ final class BlockRecordings: Recorder {
     func test_period_stats_switcher() throws { try record(slug: "period-stats-switcher", loop: 10) }
     func test_stack_grid_switcher() throws { try record(slug: "stack-grid-switcher", loop: 9) }
     func test_notch_radial_menu() throws { try record(slug: "notch-radial-menu", loop: 7) }
+    func test_island_ride_tracker() throws { try record(slug: "island-ride-tracker", loop: 9) }
     func test_notification_stack_expand() throws { try record(slug: "notification-stack-expand", loop: 9) }
     func test_smoke_signal_toast() throws { try record(slug: "smoke-signal-toast", loop: 9) }
     func test_island_alert_pill() throws { try record(slug: "island-alert-pill", loop: 9) }
     func test_island_toast_stack() throws { try record(slug: "island-toast-stack", loop: 16) }
     func test_stacking_toast_feed() throws { try record(slug: "stacking-toast-feed", loop: 10) }
+    func test_shape_shift_welcome() throws { try record(slug: "shape-shift-welcome", loop: 9) }
     func test_mesh_gradient_breathe() throws { try record(slug: "mesh-gradient-breathe", loop: 16) }
     func test_solid_morph_onboarding() throws { try record(slug: "solid-morph-onboarding", loop: 9) }
     func test_bell_permission_primer() throws { try record(slug: "bell-permission-primer", loop: 10, sound: true) }
@@ -517,6 +522,7 @@ final class BlockRecordings: Recorder {
     func test_spirograph_draw() throws { try record(slug: "spirograph-draw", loop: 16) }
     func test_truchet_wave_tiles() throws { try record(slug: "truchet-wave-tiles", loop: 16) }
     func test_zen_sand_garden() throws { try record(slug: "zen-sand-garden", loop: 18) }
+    func test_island_download_pill() throws { try record(slug: "island-download-pill", loop: 9) }
     func test_rebuild_fund_progress() throws { try record(slug: "rebuild-fund-progress", loop: 8) }
     func test_paper_pleat_progress() throws { try record(slug: "paper-pleat-progress", loop: 7) }
     func test_yoyo_pull_refresh() throws { try record(slug: "yoyo-pull-refresh", loop: 6) }
