@@ -1,6 +1,36 @@
-# Native Cook
+# Native Cook: animated mobile UI blocks for React Native, SwiftUI and Jetpack Compose
 
-The code of the blocks on [nativecook.dev](https://nativecook.dev): mobile UI components, each built up to three times, once per stack. Each stack has one demo app that lists the blocks by category and opens one at a time on the whole screen.
+Source code for the free blocks on **[nativecook.dev](https://nativecook.dev)**: onboarding screens, tab bars, bottom sheets, pickers, buttons, charts and more. Watch the recording, open the folder for your stack and copy the code. MIT licensed.
+
+[Browse the blocks](https://nativecook.dev/blocks/) · [Spring Playground](https://nativecook.dev/tools/spring/)
+
+<table>
+  <tr>
+    <td align="center" width="25%"><a href="https://nativecook.dev/blocks/liquid-swipe-pages/"><img src="media/liquid-swipe-pages.gif" width="200" alt="Liquid Swipe Pages, recorded on an iPhone"><br>Liquid Swipe Pages</a></td>
+    <td align="center" width="25%"><a href="https://nativecook.dev/blocks/shape-shift-welcome/"><img src="media/shape-shift-welcome.gif" width="200" alt="Shape Shift Welcome, recorded on an iPhone"><br>Shape Shift Welcome</a></td>
+    <td align="center" width="25%"><a href="https://nativecook.dev/blocks/ember-glow-story/"><img src="media/ember-glow-story.gif" width="200" alt="Ember Glow Story, recorded on an iPhone"><br>Ember Glow Story</a></td>
+    <td align="center" width="25%"><a href="https://nativecook.dev/blocks/action-grid-tab-bar/"><img src="media/action-grid-tab-bar.gif" width="200" alt="Action Grid Tab Bar, recorded on an iPhone"><br>Action Grid Tab Bar</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><a href="https://nativecook.dev/blocks/hopping-dot-tab-bar/"><img src="media/hopping-dot-tab-bar.gif" width="200" alt="Hopping Dot Tab Bar, recorded on an iPhone"><br>Hopping Dot Tab Bar</a></td>
+    <td align="center" width="25%"><a href="https://nativecook.dev/blocks/liquid-action-pill/"><img src="media/liquid-action-pill.gif" width="200" alt="Liquid Action Pill, recorded on an iPhone"><br>Liquid Action Pill</a></td>
+    <td align="center" width="25%"><a href="https://nativecook.dev/blocks/submit-confetti-button/"><img src="media/submit-confetti-button.gif" width="200" alt="Submit Confetti Button, recorded on an iPhone"><br>Submit Confetti Button</a></td>
+    <td align="center" width="25%"><a href="https://nativecook.dev/blocks/timer-border-progress/"><img src="media/timer-border-progress.gif" width="200" alt="Timer Border Progress, recorded on an iPhone"><br>Timer Border Progress</a></td>
+  </tr>
+</table>
+
+## Start with a collection
+
+| Building | Free examples, sorted by job |
+| --- | --- |
+| Onboarding in React Native | [React Native onboarding screens](https://nativecook.dev/react-native/onboarding/) |
+| Onboarding in SwiftUI | [SwiftUI onboarding examples](https://nativecook.dev/swiftui/onboarding/) |
+| Navigation in React Native | [React Native tab bar animations](https://nativecook.dev/react-native/tab-bars/) |
+| Motion in Jetpack Compose | [Jetpack Compose animation examples](https://nativecook.dev/jetpack-compose/animations/) |
+
+## What is in this repository
+
+Each block is built up to three times, once per stack. Each stack has one demo app that lists the blocks by category and opens one at a time on the whole screen.
 
 | Folder | Stack |
 | --- | --- |
